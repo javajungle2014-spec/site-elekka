@@ -75,6 +75,8 @@ export async function POST(req: Request) {
 
     const orderBody = {
       intent: "CAPTURE",
+      // Nom affiché au client dans la fenêtre PayPal (sinon : nom du compte PayPal)
+      application_context: { brand_name: "Elekka" },
       purchase_units: [
         {
           custom_id: JSON.stringify({ userId: userId ?? "", referralCode: cart.referralCode ?? "" }),
