@@ -31,8 +31,8 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema()) }} />
       <HomeHero />
-      <BridlesGrid />
       <ProductFeature />
+      <BridlesGrid />
       <Manifesto />
       <ReviewsCarousel />
       <ArticlesTeaser />

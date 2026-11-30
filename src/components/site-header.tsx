@@ -9,18 +9,42 @@ import { LimelightNav } from "./ui/limelight-nav";
 import { useCart } from "@/lib/cart-store";
 import { useFavorites } from "@/lib/favorites-store";
 
+// Les catégories de produits directement dans la navigation
 const nav = [
-  { href: "/", label: "Accueil" },
-  { href: "/boutique", label: "Boutique" },
-  { href: "/boutique/personnaliser", label: "L'Atelier" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/boutique", label: "Filets", match: ["/boutique"] },
+  { href: "/boutique/licol-1", label: "Licols", match: ["/boutique/licol-1"] },
+  { href: "/boutique/renes-1", label: "Rênes", match: ["/boutique/renes-1"] },
+  { href: "/boutique#pieces-muserolle", label: "Pièces", match: ["/boutique/muserolle", "/boutique/frontal", "/boutique/tetiere"] },
 ];
 
+// Déjà sur la bonne page : on défile directement jusqu'à la section (ou en haut)
+function scrollIfSamePage(e: React.MouseEvent, pathname: string, href: string) {
+  const [path, hash] = href.split("#");
+  if (pathname !== (path || "/")) return;
+  e.preventDefault();
+  // Laisse le menu mobile se fermer avant de défiler
+  setTimeout(() => {
+    if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 60);
+}
+
+// Lien actif : celui dont l'adresse correspond le plus précisément à la page
+function activeNavIndex(pathname: string) {
+  let best = -1, bestLen = -1;
+  nav.forEach((item, i) => item.match.forEach((base) => {
+    if ((pathname === base || pathname.startsWith(base + "/")) && base.length > bestLen) { best = i; bestLen = base.length; }
+  }));
+  return best;
+}
+
 const ressourcesLinks = [
+  { href: "/ressources/conseils/mesurer-tete-cheval-taille-filet", label: "Guide des tailles" },
   { href: "/a-propos", label: "Notre histoire" },
   { href: "/ressources/faq", label: "FAQ" },
   { href: "/ressources/conseils", label: "Conseils" },
   { href: "/ressources/blog", label: "Blog" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 const icons = [
@@ -61,7 +85,7 @@ function RessourcesDropdown({ pathname }: { pathname: string }) {
             <Link
               key={link.href}
               href={link.href}
-              onClick={() => setOpen(false)}
+              onClick={(e) => { setOpen(false); scrollIfSamePage(e, pathname, link.href); }}
               className={`block px-4 py-3 text-sm transition-colors border-b border-line last:border-0 ${
                 pathname === link.href || pathname.startsWith(link.href + "/")
                   ? "text-ink font-medium"
@@ -86,17 +110,6 @@ export function SiteHeader() {
   const [hoveredIcon, setHoveredIcon] = useState(-1);
   const [barReady, setBarReady] = useState(false);
 
-  function handleContactClick(e: React.MouseEvent) {
-    if (pathname === "/") {
-      e.preventDefault();
-      const el = document.getElementById("contact");
-      if (el) {
-        const top = el.getBoundingClientRect().top + window.scrollY - 96;
-        window.scrollTo({ top, behavior: "smooth" });
-      }
-    }
-  }
-
   const iconRefs = useRef<(HTMLButtonElement | HTMLAnchorElement | null)[]>([]);
   const iconBarRef = useRef<HTMLDivElement | null>(null);
 
@@ -111,6 +124,14 @@ export function SiteHeader() {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
+
+  // Arrivée depuis une autre page avec une section visée (ex. /#contact)
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const t = setTimeout(() => document.getElementById(decodeURIComponent(hash))?.scrollIntoView({ behavior: "smooth" }), 700);
+    return () => clearTimeout(t);
+  }, [pathname]);
 
   // Position the sliding bar under the hovered icon
   useLayoutEffect(() => {
@@ -135,12 +156,8 @@ export function SiteHeader() {
           {/* Gauche : navigation + dropdown Ressources */}
           <div className="flex items-center">
             <LimelightNav
-              items={nav.map((item) => ({ id: item.href, label: item.label, href: item.href, onClick: item.href === "/#contact" ? handleContactClick : undefined }))}
-              activeIndex={nav.findIndex((item) =>
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href.split("#")[0]) && item.href !== "/"
-              )}
+              items={nav.map((item) => ({ id: item.href, label: item.label, href: item.href, onClick: (e: React.MouseEvent) => scrollIfSamePage(e, pathname, item.href) }))}
+              activeIndex={activeNavIndex(pathname)}
             />
             {/* Dropdown Ressources */}
             <RessourcesDropdown pathname={pathname} />
@@ -264,7 +281,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => { setOpen(false); scrollIfSamePage(e, pathname, item.href); }}
                 className="flex items-center justify-between px-5 py-5 text-lg tracking-tight press"
               >
                 <span>{item.label}</span>
@@ -290,7 +307,7 @@ export function SiteHeader() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={() => setOpen(false)}
+                    onClick={(e) => { setOpen(false); scrollIfSamePage(e, pathname, link.href); }}
                     className="text-base text-muted hover:text-ink transition-colors press"
                   >
                     {link.label}
