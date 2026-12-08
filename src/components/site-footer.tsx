@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { InstagramLogo, TiktokLogo } from "@phosphor-icons/react/dist/ssr";
 import { Wordmark } from "./wordmark";
+import { BRAND_PROFILES } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -12,6 +14,22 @@ export function SiteFooter() {
               Bridons en cuir conçus par des cavaliers, pour des cavaliers.
               Qualité, technicité, prix juste.
             </p>
+            {/* Réseaux sociaux : même liste que celle déclarée à Google (sameAs) */}
+            <ul className="mt-6 flex items-center gap-3" aria-label="Elekka sur les réseaux sociaux">
+              {BRAND_PROFILES.map((url) => {
+                const isInsta = url.includes("instagram.com");
+                const Icon = isInsta ? InstagramLogo : TiktokLogo;
+                const label = isInsta ? "Instagram" : "TikTok";
+                return (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Elekka sur ${label}`}
+                      className="press flex h-10 w-10 items-center justify-center border border-line-ink text-on-ink-muted hover:text-on-ink hover:border-on-ink transition-colors">
+                      <Icon size={18} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
           <div className="md:col-span-3">
             <p className="kicker text-on-ink-muted">Naviguer</p>

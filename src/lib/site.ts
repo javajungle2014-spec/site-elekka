@@ -3,3 +3,11 @@ export const SITE_DOMAIN = "elekka-equestrian.fr";
 export const SITE_URL = `https://${SITE_DOMAIN}`;
 // Adresse d'expédition des emails (domaine vérifié sur Resend).
 export const CONTACT_EMAIL = `contact@${SITE_DOMAIN}`;
+
+// Profils officiels de la marque (réseaux sociaux, etc.).
+// Ils sont déclarés à Google pour relier la marque à ses présences en ligne.
+// Ajouter ici chaque adresse complète, ex. "https://www.instagram.com/elekka.equestrian".
+export const BRAND_PROFILES: string[] = [
+  "https://www.instagram.com/elekka_equestrian/",
+  "https://www.tiktok.com/@elekka_equestrian",
+];

@@ -1,5 +1,5 @@
 import type { Product } from "./products";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, BRAND_PROFILES } from "@/lib/site";
 
 const BASE = SITE_URL;
 
@@ -7,16 +7,35 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${BASE}/#organization`,
     name: "Elekka",
+    alternateName: ["Elekka Equestrian", "Elekka Sellier"],
     url: BASE,
-    logo: `${BASE}/brand/ek-monogram.png`,
-    description: "Marque française de bridons et sellerie en cuir pleine fleur. Qualité équestre, prix juste.",
+    logo: {
+      "@type": "ImageObject",
+      url: `${BASE}/brand/ek-monogram.png`,
+      width: 860,
+      height: 860,
+    },
+    image: `${BASE}/brand/elekka-wordmark.jpg`,
+    slogan: "Pensé pour le cheval. Conçu pour vous.",
+    description:
+      "Elekka est une marque française de filets et bridons en cuir pleine fleur, classiques et anatomiques, conçus par un cavalier pour le confort du cheval. Qualité et technicité des grandes marques équestres, à prix juste.",
+    founder: {
+      "@type": "Person",
+      name: "Lucas Mourier",
+      jobTitle: "Fondateur",
+    },
+    knowsAbout: ["Filet de bridon", "Filet anatomique", "Sellerie en cuir", "Équitation", "Bien-être du cheval"],
+    areaServed: { "@type": "Country", name: "France" },
+    email: "elekka.sellier@gmail.com",
     contactPoint: {
       "@type": "ContactPoint",
       email: "elekka.sellier@gmail.com",
       contactType: "customer service",
       availableLanguage: "French",
     },
+    ...(BRAND_PROFILES.length > 0 ? { sameAs: BRAND_PROFILES } : {}),
   };
 }
 
@@ -28,11 +47,7 @@ export function websiteSchema() {
     url: BASE,
     description: "Bridons en cuir pleine fleur conçus par des cavaliers. Qualité des grandes marques équestres, prix juste. Livraison offerte.",
     inLanguage: "fr-FR",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${BASE}/boutique?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    publisher: { "@id": `${BASE}/#organization` },
   };
 }
 
