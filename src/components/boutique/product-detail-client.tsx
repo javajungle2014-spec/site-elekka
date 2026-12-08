@@ -381,7 +381,7 @@ function ThumbnailStrip({ images, selected, onSelect, productName }: {
 }
 
 /* ─── Composant principal ────────────────────────────────────────────── */
-export function ProductDetailClient({ product }: { product: Product }) {
+export function ProductDetailClient({ product, rating }: { product: Product; rating?: { avg: number; count: number } | null }) {
   const [selectedDiscipline, setSelectedDiscipline] = useState<string | null>("multi");
   const [selectedColour, setSelectedColour] = useState(product.defaultColour);
   const [selectedSize, setSelectedSize]     = useState<string | null>(product.defaultSize);
@@ -812,6 +812,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <p className="mt-4 italic text-muted text-base md:text-lg max-w-[36ch]" style={{ fontWeight: 300 }}>
                   {product.tagline}.
                 </p>
+                {rating && rating.count > 0 && (
+                  <p className="mt-3 inline-flex items-center gap-2 text-sm text-ink">
+                    <span aria-hidden="true">{"★".repeat(Math.round(rating.avg))}{"☆".repeat(5 - Math.round(rating.avg))}</span>
+                    <span>{rating.avg.toFixed(1).replace(".", ",")} / 5 · {rating.count} avis vérifié{rating.count > 1 ? "s" : ""}</span>
+                  </p>
+                )}
               </div>
 
               <div className="h-px bg-line-ink" />
@@ -819,6 +825,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <p className="text-[15px] text-ink/80 leading-[1.7] max-w-[44ch]">
                 {product.description}
               </p>
+
+              {/* Points clés : visibles par tous, y compris les robots de Google et des IA */}
+              {product.highlights.length > 0 && (
+                <ul className="space-y-2.5 max-w-[44ch]" aria-label="Points clés">
+                  {product.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-3 text-[14px] text-ink/80 leading-snug">
+                      <span aria-hidden="true" className="mt-[9px] h-px w-3 bg-ink shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="grid grid-cols-3 gap-4">
                 {[

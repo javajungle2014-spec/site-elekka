@@ -7,6 +7,7 @@ import { LicolProductDetail } from "@/components/boutique/licol-product-detail";
 import { EnrenementProductDetail } from "@/components/boutique/enrenement-product-detail";
 import { productSchema, breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import { productFaq } from "@/lib/product-faq";
+import { getProductRating } from "@/lib/product-ratings";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -53,8 +54,9 @@ export default async function ProductPage({
   const validColour = product.colours.find(c => c.key === couleur)?.key;
 
   const faqItems = productFaq[product.slug] ?? [];
+  const rating = await getProductRating(product.slug);
   const jsonLd = [
-    productSchema(product),
+    productSchema(product, undefined, rating),
     breadcrumbSchema([
       { name: "Accueil", url: SITE_URL },
       { name: "Boutique", url: `${SITE_URL}/boutique` },
@@ -75,5 +77,5 @@ export default async function ProductPage({
   if (product.category === "Licols")      return <>{schema}<LicolProductDetail product={product} /></>;
   if (product.category === "Enrênements") return <>{schema}<EnrenementProductDetail product={product} /></>;
 
-  return <>{schema}<ProductDetailClient product={product} /></>;
+  return <>{schema}<ProductDetailClient product={product} rating={rating} /></>;
 }

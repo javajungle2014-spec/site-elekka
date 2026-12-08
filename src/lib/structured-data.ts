@@ -36,7 +36,7 @@ export function websiteSchema() {
   };
 }
 
-export function productSchema(product: Product, inStock?: boolean) {
+export function productSchema(product: Product, inStock?: boolean, rating?: { avg: number; count: number } | null) {
   const availability = inStock === false
     ? "https://schema.org/OutOfStock"
     : "https://schema.org/InStock";
@@ -108,6 +108,10 @@ export function productSchema(product: Product, inStock?: boolean) {
     material: "Cuir pleine fleur",
     url: baseUrl,
     image: firstImage(defaultColour),
+    // Note moyenne : seulement à partir d'avis vérifiés rattachés à ce produit (et affichée sur la page)
+    ...(rating && rating.count > 0 ? {
+      aggregateRating: { "@type": "AggregateRating", ratingValue: rating.avg, reviewCount: rating.count, bestRating: 5, worstRating: 1 },
+    } : {}),
   };
 
   // Un seul coloris et une seule taille : fiche produit simple
