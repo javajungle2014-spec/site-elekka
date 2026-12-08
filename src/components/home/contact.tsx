@@ -24,6 +24,11 @@ export function ContactSection() {
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Anti-spam invisible : heure d'ouverture du formulaire + champ piège
+  const [startedAt, setStartedAt] = useState<number>(0);
+  const [website, setWebsite] = useState("");
+  useEffect(() => { setStartedAt(Date.now()); }, []);
 
   // Pré-remplissage si connecté
   useEffect(() => {
@@ -65,13 +70,18 @@ export function ContactSection() {
     e.preventDefault();
     if (!validate()) return;
     setStatus("submitting");
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website, startedAt }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setErrorMsg(data?.error ?? null);
+        throw new Error();
+      }
       setStatus("success");
     } catch {
       setStatus("error");
@@ -126,6 +136,13 @@ export function ContactSection() {
           <div className="md:col-span-7">
             <form onSubmit={onSubmit} noValidate className="border-t border-line pt-8">
 
+              {/* Champ piège anti-robot : invisible pour les visiteurs, laissé vide par les humains */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label htmlFor="contact-website">Site web</label>
+                <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off"
+                  value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </div>
+
               {/* Bandeau succès */}
               {status === "success" && (
                 <div className="mb-6 flex items-center gap-3 bg-ink text-on-ink px-5 py-4 animate-[rise_0.5s_cubic-bezier(0.16,1,0.3,1)_forwards]">
@@ -141,7 +158,7 @@ export function ContactSection() {
               )}
 
               {status === "error" && (
-                <p className="text-xs text-red-400 mb-4">Une erreur est survenue. Vérifiez votre connexion et réessayez.</p>
+                <p className="text-xs text-red-400 mb-4">{errorMsg ?? "Une erreur est survenue. Vérifiez votre connexion et réessayez."}</p>
               )}
 
               {isLoggedIn && (

@@ -8,10 +8,27 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   const body = await req.json();
-  const { firstName, lastName, email, phone, message } = body;
+  const { firstName, lastName, email, phone, message, website, startedAt } = body;
 
   if (!firstName || !lastName || !email || !message) {
     return NextResponse.json({ error: "Champs obligatoires manquants." }, { status: 400 });
+  }
+
+  // ── Anti-spam ──
+  // Robots : champ piège rempli, formulaire envoyé sans passer par la page
+  // (pas d'heure d'ouverture) ou en moins de 3 secondes. On répond « envoyé »
+  // sans rien transmettre, pour ne pas leur indiquer qu'ils sont bloqués.
+  const elapsed = Date.now() - Number(startedAt);
+  if (website || !Number.isFinite(elapsed) || elapsed < 3000 || elapsed > 24 * 3600 * 1000) {
+    return NextResponse.json({ ok: true });
+  }
+  // Les liens sont la raison d'être de ces spams : on les refuse avec un message clair.
+  const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|online|site|xyz|top|info|io|ru|id|shop|link|click|fr)\/)/i;
+  if ([firstName, lastName, message].some((v) => LINK.test(String(v)))) {
+    return NextResponse.json(
+      { error: "Merci de retirer les liens de votre message : écrivez-nous l'adresse en toutes lettres si besoin." },
+      { status: 400 },
+    );
   }
 
   const safe = {
