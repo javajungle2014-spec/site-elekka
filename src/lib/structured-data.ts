@@ -41,27 +41,12 @@ export function productSchema(product: Product, inStock?: boolean) {
     ? "https://schema.org/OutOfStock"
     : "https://schema.org/InStock";
 
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    brand: {
-      "@type": "Brand",
-      name: "Elekka",
-    },
-    url: `${BASE}/boutique/${product.slug}`,
-    image: (() => {
-      const defaultColour = product.colours.find(c => c.key === product.defaultColour) ?? product.colours[0];
-      const main = defaultColour?.images?.find(img => !img.includes("|"));
-      return main ? `${BASE}${main}` : undefined;
-    })(),
-    offers: {
+  const offerFor = (url: string) => ({
       "@type": "Offer",
       price: product.priceEUR,
       priceCurrency: "EUR",
       availability,
-      url: `${BASE}/boutique/${product.slug}`,
+      url,
       seller: {
         "@type": "Organization",
         name: "Elekka",
@@ -107,10 +92,52 @@ export function productSchema(product: Product, inStock?: boolean) {
         returnMethod: "https://schema.org/ReturnByMail",
         returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
       },
-    },
+    });
+
+  const firstImage = (c?: Product["colours"][number]) => {
+    const main = c?.images?.find(img => !img.includes("|"));
+    return main ? `${BASE}${main}` : undefined;
+  };
+  const defaultColour = product.colours.find(c => c.key === product.defaultColour) ?? product.colours[0];
+  const baseUrl = `${BASE}/boutique/${product.slug}`;
+  const common = {
+    "@context": "https://schema.org",
+    name: product.name,
+    description: product.longDescription || product.description,
+    brand: { "@type": "Brand", name: "Elekka" },
     material: "Cuir pleine fleur",
-    category: product.category,
-    sku: `ELK-${product.slug.toUpperCase()}`,
+    url: baseUrl,
+    image: firstImage(defaultColour),
+  };
+
+  // Un seul coloris et une seule taille : fiche produit simple
+  // Les rênes n'ont pas de taille (Full/Cob ne concerne que les filets et licols)
+  const sizes = product.category !== "Rênes" && product.sizes.length > 0 ? product.sizes : [undefined];
+  if (product.colours.length <= 1 && sizes.length <= 1) {
+    return { ...common, "@type": "Product", color: defaultColour?.label, size: sizes[0], offers: offerFor(baseUrl) };
+  }
+
+  // Plusieurs coloris ou tailles : groupe de variantes (recommandé par Google)
+  return {
+    ...common,
+    "@type": "ProductGroup",
+    productGroupID: product.slug,
+    variesBy: [
+      ...(product.colours.length > 1 ? ["https://schema.org/color"] : []),
+      ...(sizes.length > 1 ? ["https://schema.org/size"] : []),
+    ],
+    hasVariant: product.colours.flatMap(c => sizes.map(size => {
+      const url = c.key === product.defaultColour ? baseUrl : `${baseUrl}?couleur=${c.key}`;
+      return {
+        "@type": "Product",
+        name: `${product.name} — ${c.label}${size ? ` — ${size}` : ""}`,
+        sku: `${product.slug}-${c.key}${size ? `-${size.toLowerCase()}` : ""}`,
+        color: c.label,
+        ...(size ? { size } : {}),
+        image: firstImage(c) ?? common.image,
+        offers: offerFor(url),
+      };
+    })),
   };
 }
 

@@ -10,7 +10,9 @@ function easeOut(t: number) {
 export function PriceCounter({ value, suffix = " €" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-40px" });
-  const [displayed, setDisplayed] = useState(0);
+  // Valeur réelle dès le rendu serveur : les robots (Google, ChatGPT…) lisent le vrai prix.
+  // L'animation 0 → prix ne se joue que dans le navigateur, quand le prix apparaît à l'écran.
+  const [displayed, setDisplayed] = useState(value);
 
   useEffect(() => {
     if (!isInView) return;

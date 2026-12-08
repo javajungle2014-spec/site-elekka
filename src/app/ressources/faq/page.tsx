@@ -19,9 +19,7 @@ function FaqRow({ item }: { item: FaqItem }) {
           {open ? <Minus size={14} /> : <Plus size={14} />}
         </span>
       </button>
-      {open && (
-        <p className="text-sm text-muted leading-relaxed pb-5 max-w-[64ch]">{item.a}</p>
-      )}
+      <p className={`text-sm text-muted leading-relaxed pb-5 max-w-[64ch] ${open ? "" : "hidden"}`}>{item.a}</p>
     </div>
   );
 }

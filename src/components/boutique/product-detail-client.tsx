@@ -216,8 +216,9 @@ function Notice({ slug }: { slug: string }) {
                       <IcoArrowDown size={14} />
                     </span>
                   </button>
-                  {isActive && (
-                    <div className="md:pl-[6.25rem] pb-8 pr-6 rise">
+                  {/* Toujours rendu (lisible par les robots), masqué tant que la section est repliée */}
+                  {(
+                    <div className={`md:pl-[6.25rem] pb-8 pr-6 ${isActive ? "rise" : "hidden"}`}>
                       {t.content.split("\n\n").map((para, j) => {
                         const parts = para.split(/(\*\*[^*]+\*\*)/g);
                         return (
@@ -252,7 +253,7 @@ function FaqItem({ item }: { item: FaqItem }) {
         <span className="text-sm leading-snug">{item.q}</span>
         <span className="shrink-0 mt-0.5 text-muted text-lg leading-none">{open ? "−" : "+"}</span>
       </button>
-      {open && <p className="text-xs text-muted leading-relaxed pb-5 max-w-[52ch]">{item.a}</p>}
+      <p className={`text-xs text-muted leading-relaxed pb-5 max-w-[52ch] ${open ? "" : "hidden"}`}>{item.a}</p>
     </div>
   );
 }
