@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { internalHeaders } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
     try {
       await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/review-thanks`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: internalHeaders(),
         body: JSON.stringify({ email: tokenData.email, firstName: tokenData.first_name }),
       });
     } catch { /* non-bloquant */ }

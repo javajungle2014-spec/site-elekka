@@ -22,10 +22,23 @@ function generateReferralCode(firstName: string): string {
 
 export async function POST(req: Request) {
   try {
-    const { email, firstName, lastName, phone, userId, referralCode } = await req.json();
-    if (!email) return NextResponse.json({ error: "Email manquant" }, { status: 400 });
+    const { firstName, lastName, phone, userId, referralCode } = await req.json();
+    if (!userId) return NextResponse.json({ error: "Compte manquant" }, { status: 400 });
 
     const supabase = supabaseAdmin();
+
+    // Le compte doit exister et avoir été créé il y a moins de 30 minutes ;
+    // l'e-mail utilisé est celui du compte, jamais celui envoyé par le navigateur.
+    const { data: authData } = await supabase.auth.admin.getUserById(userId);
+    const account = authData?.user;
+    if (!account?.email || Date.now() - new Date(account.created_at).getTime() > 30 * 60 * 1000) {
+      return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+    }
+    const email = account.email;
+    // Un seul cadeau de bienvenue par compte
+    const { data: existing } = await supabase.from("user_promotions")
+      .select("id").eq("user_id", userId).eq("label", "Cadeau de bienvenue").limit(1);
+    if (existing && existing.length > 0) return NextResponse.json({ success: true });
 
     // Sauvegarder profil avec client admin (bypasse RLS)
     if (userId) {

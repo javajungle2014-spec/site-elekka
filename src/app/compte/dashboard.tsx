@@ -460,10 +460,11 @@ function ClaimOrderForm({ userId, onClaimed }: { userId: string; onClaimed: () =
     e.preventDefault();
     setStatus("loading");
     setError("");
+    const { data: { session } } = await createClient().auth.getSession();
     const res = await fetch("/api/claim-order", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderNumber: orderNumber.toUpperCase(), postalCode, userId }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+      body: JSON.stringify({ orderNumber: orderNumber.toUpperCase(), postalCode }),
     });
     const json = await res.json();
     if (json.success) {

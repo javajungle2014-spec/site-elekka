@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { insertUniquePromoCode } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { isInternal } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ function supabaseAdmin() {
 }
 
 export async function POST(req: Request) {
+  // Réservé au serveur (appelé après un avis déposé avec un lien valide)
+  if (!isInternal(req)) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   try {
     const { email, firstName } = await req.json();
 

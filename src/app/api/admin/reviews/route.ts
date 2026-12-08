@@ -1,3 +1,4 @@
+import { checkAdmin } from "@/lib/server-auth";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -9,7 +10,7 @@ function supabaseAdmin() {
 }
 
 function checkAuth(req: Request): boolean {
-  return req.headers.get("Authorization") === `Bearer ${process.env.ADMIN_PASSWORD}`;
+  return checkAdmin(req);
 }
 
 export async function GET(req: Request) {

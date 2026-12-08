@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { insertUniquePromoCode } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { isInternal } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,9 +16,11 @@ function supabaseAdmin() {
 }
 
 export async function POST(req: Request) {
+  // Réservé au serveur (appelé après une commande payée)
+  if (!isInternal(req)) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   try {
     const { referralCode, orderId } = await req.json();
-    if (!referralCode) return NextResponse.json({ success: false });
+    if (!referralCode || !orderId) return NextResponse.json({ success: false });
 
     const supabase = supabaseAdmin();
 
@@ -29,6 +32,13 @@ export async function POST(req: Request) {
       .single();
 
     if (!profile) return NextResponse.json({ success: false });
+
+    // La commande doit exister, ne pas avoir déjà été récompensée,
+    // et ne pas venir du parrain lui-même
+    const { data: order } = await supabase.from("orders").select("id, user_id").eq("id", orderId).maybeSingle();
+    if (!order || order.user_id === profile.id) return NextResponse.json({ success: false });
+    const { data: already } = await supabase.from("referrals").select("id").eq("referee_order_id", orderId).maybeSingle();
+    if (already) return NextResponse.json({ success: false });
 
     // Trouver l'email du parrain
     const { data: authUser } = await supabase.auth.admin.getUserById(profile.id);

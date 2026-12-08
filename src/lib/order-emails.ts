@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { BRIDLE_COMPONENTS, isBridle } from "@/lib/bridle-components";
 import { alertAdmin } from "@/lib/alert";
 import { SITE_URL, CONTACT_EMAIL } from "@/lib/site";
+import { internalHeaders } from "@/lib/server-auth";
 
 // Slugs dont la taille n'est pas stockée (size = "" en base)
 const NO_SIZE_SLUGS = new Set(["enrenement-1", "enrenement-2", "renes-1", "renes-2"]);
@@ -72,7 +73,7 @@ export async function createOrderAndGetNumber({
     try {
       await fetch(`${siteUrl}/api/referral/reward`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: internalHeaders(),
         body: JSON.stringify({ referralCode, orderId: data.id }),
       });
     } catch { /* non-bloquant */ }

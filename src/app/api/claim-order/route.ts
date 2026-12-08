@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { userFromRequest } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,9 +14,14 @@ function supabaseAdmin() {
 
 export async function POST(req: Request) {
   try {
-    const { orderNumber, postalCode, userId } = await req.json();
+    const { orderNumber, postalCode } = await req.json();
 
-    if (!orderNumber?.trim() || !postalCode?.trim() || !userId) {
+    // Le compte est celui de la session du client connecté, jamais un identifiant envoyé par le navigateur
+    const user = await userFromRequest(req);
+    if (!user) return NextResponse.json({ error: "Connectez-vous pour rattacher une commande" }, { status: 401 });
+    const userId = user.id;
+
+    if (!orderNumber?.trim() || !postalCode?.trim()) {
       return NextResponse.json({ error: "Informations manquantes" }, { status: 400 });
     }
 
