@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { InstagramLogo, TiktokLogo } from "@phosphor-icons/react/dist/ssr";
 import { Wordmark } from "./wordmark";
-import { BRAND_PROFILES } from "@/lib/site";
+import { BRAND_PROFILES, TRUSTPILOT_URL } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -30,6 +30,13 @@ export function SiteFooter() {
                 );
               })}
             </ul>
+            {/* Avis clients sur Trustpilot (plateforme indépendante) */}
+            <a href={TRUSTPILOT_URL} target="_blank" rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-2 text-sm text-on-ink-muted hover:text-on-ink underline underline-offset-4 decoration-line-ink hover:decoration-on-ink transition-colors">
+              <span aria-hidden="true" className="text-[#00b67a]">★</span>
+              Nos avis sur Trustpilot
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className="md:col-span-3">
             <p className="kicker text-on-ink-muted">Naviguer</p>

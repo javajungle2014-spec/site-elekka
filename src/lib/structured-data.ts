@@ -1,5 +1,5 @@
 import type { Product } from "./products";
-import { SITE_URL, BRAND_PROFILES } from "@/lib/site";
+import { SITE_URL, BRAND_PROFILES, TRUSTPILOT_URL } from "@/lib/site";
 
 const BASE = SITE_URL;
 
@@ -35,7 +35,7 @@ export function organizationSchema() {
       contactType: "customer service",
       availableLanguage: "French",
     },
-    ...(BRAND_PROFILES.length > 0 ? { sameAs: BRAND_PROFILES } : {}),
+    sameAs: [...BRAND_PROFILES, TRUSTPILOT_URL],
   };
 }
 
