@@ -842,7 +842,7 @@ export function ProductDetailClient({ product, rating }: { product: Product; rat
                 {[
                   { num: product.colours.length, label: "Coloris\ndisponibles" },
                   { num: product.sizes.length,   label: "Tailles\nproposées" },
-                  { num: <PriceCounter value={product.priceEUR} />, label: "Prix\nTTC" },
+                  { num: <PriceCounter value={product.priceEUR} />, label: "Prix\nfinal" },
                 ].map((s, i) => (
                   <div key={i}>
                     <p className="display text-2xl text-ink tabular-nums">{s.num}</p>
