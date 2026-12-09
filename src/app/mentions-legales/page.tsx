@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -18,8 +19,10 @@ export default function MentionsLegalesPage() {
           <h2 className="font-semibold text-base">Éditeur du site</h2>
           <p>
             Le site <strong>elekka-equestrian.fr</strong> est édité par :<br />
-            <strong>Elekka</strong> — marque de sellerie équestre<br />
-            Contact : <a href="mailto:elekka.sellier@gmail.com" className="underline underline-offset-4">elekka.sellier@gmail.com</a>
+            <strong>{LEGAL.owner} EI</strong> — entrepreneur individuel exerçant sous le nom commercial <strong>{LEGAL.tradeName}</strong><br />
+            SIRET : {LEGAL.siret}<br />
+            {LEGAL.vat}<br />
+            Contact : <a href="mailto:contact@elekka-equestrian.fr" className="underline underline-offset-4">contact@elekka-equestrian.fr</a>
           </p>
           <p>
             Directeur de publication : Lucas Mourier

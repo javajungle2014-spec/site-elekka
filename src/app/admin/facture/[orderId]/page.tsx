@@ -1,3 +1,4 @@
+import { LEGAL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
@@ -314,6 +315,8 @@ export default async function FacturePage({
         <div class="party-label">Vendeur</div>
         <div class="party-name">Elekka</div>
         <div class="party-line">
+          ${LEGAL.owner} EI — ${LEGAL.status}<br>
+          SIRET : ${LEGAL.siret}<br>
           elekka-equestrian.fr<br>
           contact@elekka-equestrian.fr<br>
           France

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Conditions générales de vente",
@@ -18,8 +19,10 @@ export default function CGVPage() {
         <section className="space-y-3">
           <h2 className="font-semibold text-base">Article 1 — Identification du vendeur</h2>
           <p>
-            Le site elekka-equestrian.fr est édité par Elekka, marque de sellerie équestre en cuir.
-            Contact : <a href="mailto:elekka.sellier@gmail.com" className="underline underline-offset-4">elekka.sellier@gmail.com</a>.
+            Le site elekka-equestrian.fr est édité par {LEGAL.owner} EI, entrepreneur individuel
+            exerçant sous le nom commercial {LEGAL.tradeName}, marque de sellerie équestre en cuir.
+            SIRET : {LEGAL.siret}.
+            Contact : <a href="mailto:contact@elekka-equestrian.fr" className="underline underline-offset-4">contact@elekka-equestrian.fr</a>.
           </p>
           <p>
             Les présentes conditions générales de vente (CGV) régissent l'ensemble des ventes de
@@ -49,8 +52,8 @@ export default function CGVPage() {
         <section className="space-y-3">
           <h2 className="font-semibold text-base">Article 3 — Prix</h2>
           <p>
-            Les prix sont indiqués en euros toutes taxes comprises (TTC). La TVA applicable est
-            celle en vigueur en France au jour de la commande.
+            Les prix sont indiqués en euros. {LEGAL.vat} : le prix affiché est le prix final payé
+            par le client, hors éventuels frais de livraison indiqués avant la validation de la commande.
           </p>
           <p>
             Elekka se réserve le droit de modifier ses prix à tout moment. Les produits sont

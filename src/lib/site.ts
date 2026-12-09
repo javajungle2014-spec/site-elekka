@@ -14,3 +14,12 @@ export const BRAND_PROFILES: string[] = [
   "https://www.instagram.com/elekka_equestrian/",
   "https://www.tiktok.com/@elekka_equestrian",
 ];
+
+// Identité légale (mentions légales, CGV, factures) — minimum légal, sans données personnelles superflues
+export const LEGAL = {
+  owner: "Lucas Mourier",
+  status: "Entrepreneur individuel (EI)",
+  tradeName: "Elekka",
+  siret: "938 379 104 00012",
+  vat: "TVA non applicable, article 293 B du CGI",
+};
