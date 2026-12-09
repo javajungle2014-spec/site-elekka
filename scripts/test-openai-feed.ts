@@ -1,0 +1,94 @@
+/* Test automatique du flux produits ChatGPT.
+   Lancement : npx tsx --tsconfig tsconfig.json scripts/test-openai-feed.ts
+   (avec les variables d'environnement Supabase pour tester aussi le stock réel)
+   Sort avec un code d'erreur au moindre problème. */
+
+import { existsSync, statSync } from "fs";
+import { join } from "path";
+import { gunzipSync, gzipSync } from "zlib";
+import { parquetReadObjects } from "hyparquet";
+import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, type FeedItem } from "../src/lib/openai-feed";
+import { toParquet } from "../src/lib/openai-feed-parquet";
+import { getServerPrice } from "../src/lib/prices";
+import { products } from "../src/lib/products";
+import { SITE_URL } from "../src/lib/site";
+
+const failures: string[] = [];
+const check = (ok: boolean, msg: string) => { if (!ok) failures.push(msg); };
+
+async function main() {
+  const a = await buildFeed();
+  const b = await buildFeed();
+  const items = a.items;
+
+  // 1. Contrôles de structure (les mêmes que ceux appliqués avant chaque publication)
+  validateFeed(items).forEach((e) => failures.push(e));
+
+  // 2. Identifiants stables entre deux générations
+  check(JSON.stringify(a.items.map((i) => i.item_id)) === JSON.stringify(b.items.map((i) => i.item_id)), "Identifiants instables entre deux générations");
+
+  // 3. Prix identiques à ceux encaissés par le serveur de paiement
+  for (const it of items) {
+    const cartSlug = it.group_id.replace(/^elekka-/, "");
+    const server = getServerPrice(cartSlug);
+    check(server !== null, `${it.item_id} : produit inconnu du serveur de paiement (${cartSlug})`);
+    if (server !== null) check(it.price === `${server.toFixed(2)} EUR`, `${it.item_id} : prix ${it.price} ≠ prix serveur ${server}`);
+  }
+
+  // 4. Aucun produit masqué ou en développement
+  const hidden = new Set(products.filter((p) => p.hidden).map((p) => p.slug));
+  for (const it of items) check(!hidden.has(it.group_id.replace(/^elekka-/, "")), `${it.item_id} : produit masqué présent`);
+
+  // 5. Photos : fichiers réellement présents dans le site, couleur cohérente avec la variante
+  for (const it of items) {
+    for (const url of [it.image_url, ...it.additional_image_urls]) {
+      const file = join(process.cwd(), "public", url.replace(SITE_URL, ""));
+      check(existsSync(file) && statSync(file).size > 10_000, `${it.item_id} : image absente ou trop petite ${url}`);
+    }
+    const colourSlug = it.color.toLowerCase().replace(/\s+/g, "-");
+    check(it.image_url.includes(colourSlug), `${it.item_id} : la photo principale ne correspond pas au coloris ${it.color}`);
+  }
+
+  // 6. Signature Havana Brown : photo officielle du cheval blanc
+  const sigHB = items.filter((i) => i.group_id === "elekka-signature" && i.color === "Havana Brown");
+  check(sigHB.length === 2, "Signature Havana Brown : 2 variantes attendues (Full, Cob)");
+  for (const it of sigHB) check(it.image_url.endsWith("/products/signature/signature-havana-brown-cheval-01.png"), `${it.item_id} : photo principale inattendue`);
+
+  // 7. Aucune donnée sensible
+  const all = toJsonl(items);
+  for (const forbidden of ["sk_live", "sk_test", "service_role", "SUPABASE", "@gmail.com", "supplier", "fournisseur", "marge"]) {
+    check(!all.includes(forbidden), `Donnée sensible détectée : ${forbidden}`);
+  }
+
+  // 8. Exports relisibles et cohérents
+  const lines = all.trim().split("\n");
+  check(lines.length === items.length, "JSONL : nombre de lignes incorrect");
+  lines.forEach((l, i) => { try { JSON.parse(l); } catch { failures.push(`JSONL : ligne ${i + 1} invalide`); } });
+  check(gunzipSync(gzipSync(Buffer.from(all))).toString() === all, "JSONL.GZ : compression incohérente");
+  const csv = toCsv(items);
+  check(csv.split("\r\n").filter(Boolean).length === items.length + 1, "CSV : nombre de lignes incorrect");
+  check(csv.split("\r\n")[0] === FEED_COLUMNS.join(","), "CSV : en-tête incorrect");
+  const parquetRows = (await parquetReadObjects({ file: toParquet(items) })) as Record<string, unknown>[];
+  check(parquetRows.length === items.length, "Parquet : nombre de lignes incorrect");
+  const p0 = parquetRows[0], i0 = items[0] as FeedItem;
+  check(p0.item_id === i0.item_id && p0.price === i0.price, "Parquet : contenu différent du JSONL");
+  check(Array.isArray(p0.target_countries) && (p0.target_countries as string[])[0] === "FR", "Parquet : target_countries n'est pas une liste");
+  check(p0.is_eligible_search === true && p0.is_eligible_checkout === false, "Parquet : booléens incorrects");
+
+  // Résumé
+  const groups = new Set(items.map((i) => i.group_id));
+  const byAvail = items.reduce<Record<string, number>>((acc, i) => ({ ...acc, [i.availability]: (acc[i.availability] ?? 0) + 1 }), {});
+  console.log(`Produits (groupes) : ${groups.size} · Variantes : ${items.length} · Stock : ${a.stockKnown ? "réel" : "inconnu"}`);
+  console.log("Disponibilités :", byAvail);
+  for (const g of groups) {
+    const v = items.filter((i) => i.group_id === g);
+    console.log(`  ${g.padEnd(28)} ${String(v.length).padStart(2)} variante(s) · ${v[0].price} · ${v.map((x) => x.availability).join(", ")}`);
+  }
+  if (failures.length) {
+    console.error(`\n❌ ${failures.length} problème(s) :\n- ${failures.join("\n- ")}`);
+    process.exit(1);
+  }
+  console.log("\n✅ Tous les contrôles sont passés.");
+}
+
+main().catch((e) => { console.error("❌", e instanceof Error ? e.message : e); process.exit(1); });
