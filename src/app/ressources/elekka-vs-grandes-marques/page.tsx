@@ -28,13 +28,13 @@ const CRITERIA = [
     criterion: "Têtière anatomique incurvée",
     elekka: true,
     grandes: true,
-    note: "Le Signature et le Fusion intègrent une têtière anatomique.",
+    note: "Le Signature intègre une têtière anatomique incurvée.",
   },
   {
     criterion: "Muserolle rembourrée",
     elekka: true,
     grandes: true,
-    note: "2,5 à 3 cm de rembourrage sur les modèles anatomiques.",
+    note: "2,5 à 3 cm de rembourrage sur le Signature.",
   },
   {
     criterion: "Rênes offertes",
@@ -47,12 +47,6 @@ const CRITERIA = [
     elekka: true,
     grandes: false,
     note: "Elekka à partir de 99 €. Les grandes marques : 350 – 600 €.",
-  },
-  {
-    criterion: "Disponible en 48h",
-    elekka: true,
-    grandes: false,
-    note: "Expédition sous 48 h ouvrées depuis la France.",
   },
   {
     criterion: "Retours 14 jours",
