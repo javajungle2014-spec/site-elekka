@@ -12,7 +12,7 @@ L'Essentiel convient à tous les chevaux et toutes les disciplines : dressage, s
 
   signature: `Le Filet Signature est la pièce maîtresse de notre collection. Il est né d'une idée simple : offrir plus de confort au cheval, sans jamais perdre l'élégance ni la précision du filet.
 
-Sa têtière anatomique incurvée libère la zone de la nuque et des oreilles, afin de réduire les points de pression sur les zones sensibles. Sa muserolle rembourrée, d'une épaisseur de 2,5 à 3 cm, répartit le contact de manière plus douce et protège le chanfrein des frottements. La fermeture côté gauche permet de conserver une ligne propre, sans surépaisseur inutile sous le cuir.
+Sa têtière anatomique incurvée libère la zone de la nuque et des oreilles, afin de réduire les points de pression sur les zones sensibles. Sa muserolle rembourrée, d'une épaisseur de 2,5 à 3 cm, répartit le contact de manière plus douce et protège le chanfrein des frottements.
 
 Pensé pour les chevaux sensibles, les jeunes chevaux ou les cavaliers attentifs au confort de leur monture, le Signature réunit technicité, sobriété et exigence dans un filet anatomique élégant.`,
 

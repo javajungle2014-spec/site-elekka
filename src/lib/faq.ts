@@ -96,7 +96,7 @@ export const faqCategories: FaqCategory[] = [
     items: [
       {
         q: "Quels sont les délais de livraison ?",
-        a: "Les commandes sont préparées sous 2 à 5 jours ouvrés. Dès l'expédition, vous recevez votre numéro de suivi par email.",
+        a: "Comptez 5 à 7 jours ouvrés pour une livraison en France métropolitaine. Dès l'expédition, vous recevez votre numéro de suivi par email.",
       },
       {
         q: "La livraison est-elle vraiment offerte ?",

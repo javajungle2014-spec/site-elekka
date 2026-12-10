@@ -32,7 +32,7 @@ const specs = [
   ["Longueur",   "145 cm"],
   ["Arrêtoirs",  "En cuir"],
   ["Grip",       "Caoutchouc intégré"],
-  ["Expédition", "2 à 4 jours ouvrés"],
+  ["Livraison", "5 à 7 jours ouvrés"],
 ];
 
 function Price({ value }: { value: number }) {

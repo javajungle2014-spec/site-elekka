@@ -482,7 +482,7 @@ export const blog: Article[] = [
       },
       {
         heading: "Le Filet Anatomique Signature — 175 €",
-        body: "Le modèle pensé pour le confort et la précision. Le Signature a été développé pour les chevaux qui demandent plus d'attention au niveau de la nuque, du chanfrein et du contact. Sa têtière anatomique incurvée permet de mieux répartir les pressions, tandis que sa muserolle rembourrée apporte davantage de confort pendant le travail. La fermeture côté gauche limite les surépaisseurs sous la tête du cheval et participe à une meilleure stabilité de l'ensemble.",
+        body: "Le modèle pensé pour le confort et la précision. Le Signature a été développé pour les chevaux qui demandent plus d'attention au niveau de la nuque, du chanfrein et du contact. Sa têtière anatomique incurvée permet de mieux répartir les pressions, tandis que sa muserolle rembourrée apporte davantage de confort pendant le travail.",
       },
       {
         heading: "Le Filet Anatomique Fusion — 175 €",

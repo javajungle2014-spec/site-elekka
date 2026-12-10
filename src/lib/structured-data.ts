@@ -97,7 +97,7 @@ export function productSchema(product: Product, availabilityOf?: VariantAvailabi
           },
           transitTime: {
             "@type": "QuantitativeValue",
-            minValue: 2,
+            minValue: 4,
             maxValue: 5,
             unitCode: "DAY",
           },
@@ -167,7 +167,7 @@ export function productSchema(product: Product, availabilityOf?: VariantAvailabi
         sku: `elekka-${product.slug}-${c.key}${size ? `-${size.toLowerCase()}` : ""}`,
         color: c.label,
         ...(size ? { size } : {}),
-        image: firstImage(c) ?? common.image,
+        ...(firstImage(c) ? { image: firstImage(c) } : {}),
         offers: offerFor(url, c.label, size),
       };
     })),

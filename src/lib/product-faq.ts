@@ -7,7 +7,7 @@ export const productFaq: Record<string, { q: string; a: string }[]> = {
   ],
   signature: [
     { q: "Qu'est-ce qu'une têtière anatomique ?", a: "La têtière anatomique du Signature est incurvée pour libérer la nuque et les zones temporales sensibles. Elle réduit la pression sur les nerfs et favorise la décontraction du cheval — visible notamment dans la légèreté des mâchoires et la disponibilité aux aides." },
-    { q: "La muserolle rembourrée est-elle réglable ?", a: "Oui. La muserolle du Signature est rembourrée sur 2,5 à 3 cm et se ferme côté gauche pour une mise en place précise. Elle est réglable en hauteur via les courroies de têtière." },
+    { q: "La muserolle rembourrée est-elle réglable ?", a: "Oui. La muserolle du Signature est rembourrée sur 2,5 à 3 cm. Elle est réglable en hauteur via les courroies de têtière." },
     { q: "Le Signature est-il adapté au cross et au saut d'obstacle ?", a: "Oui. Le bridon Signature est polyvalent et convient à toutes les disciplines incluant le cross et le saut d'obstacle. Sa construction anatomique est particulièrement appréciée sur les efforts intenses." },
     { q: "Quelle est la taille du frontal Full du Signature ?", a: "Le browband Full mesure 17 pouces, le Cob 16 pouces. Ces dimensions sont calibrées pour s'adapter aux morphologies correspondantes sans créer de point de pression latéral." },
   ],

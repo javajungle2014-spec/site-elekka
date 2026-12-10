@@ -32,7 +32,7 @@ const specs = [
   ["Têtière",   "Anatomique"],
   ["Bouclerie", "Inox poli"],
   ["Tailles",   "Cob, Full"],
-  ["Livraison", "2 à 4 jours ouvrés"],
+  ["Livraison", "5 à 7 jours ouvrés"],
   ["Retours",   "14 jours"],
 ];
 
