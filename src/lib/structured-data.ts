@@ -51,16 +51,25 @@ export function websiteSchema() {
   };
 }
 
-export function productSchema(product: Product, inStock?: boolean, rating?: { avg: number; count: number } | null) {
-  const availability = inStock === false
-    ? "https://schema.org/OutOfStock"
-    : "https://schema.org/InStock";
+/** Disponibilité d'une variante (même calcul que les flux marchands) */
+export type VariantAvailability = (colourLabel: string, size?: string) => "in_stock" | "out_of_stock" | "pre_order" | "backorder" | "unknown";
 
-  const offerFor = (url: string) => ({
+const SCHEMA_AVAILABILITY: Record<string, string> = {
+  in_stock: "https://schema.org/InStock",
+  out_of_stock: "https://schema.org/OutOfStock",
+  pre_order: "https://schema.org/PreOrder",
+  backorder: "https://schema.org/BackOrder",
+};
+
+export function productSchema(product: Product, availabilityOf?: VariantAvailability, rating?: { avg: number; count: number } | null) {
+  const offerFor = (url: string, colourLabel?: string, size?: string) => {
+    const a = availabilityOf && colourLabel ? SCHEMA_AVAILABILITY[availabilityOf(colourLabel, size)] : undefined;
+    return {
       "@type": "Offer",
-      price: product.priceEUR,
+      price: product.priceEUR.toFixed(2),
       priceCurrency: "EUR",
-      availability,
+      ...(a ? { availability: a } : {}),
+      itemCondition: "https://schema.org/NewCondition",
       url,
       seller: {
         "@type": "Organization",
@@ -107,7 +116,8 @@ export function productSchema(product: Product, inStock?: boolean, rating?: { av
         returnMethod: "https://schema.org/ReturnByMail",
         returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
       },
-    });
+    };
+  };
 
   const firstImage = (c?: Product["colours"][number]) => {
     const main = c?.images?.find(img => !img.includes("|"));
@@ -133,7 +143,10 @@ export function productSchema(product: Product, inStock?: boolean, rating?: { av
   // Les rênes n'ont pas de taille (Full/Cob ne concerne que les filets et licols)
   const sizes = product.category !== "Rênes" && product.sizes.length > 0 ? product.sizes : [undefined];
   if (product.colours.length <= 1 && sizes.length <= 1) {
-    return { ...common, "@type": "Product", color: defaultColour?.label, size: sizes[0], offers: offerFor(baseUrl) };
+    return {
+      ...common, "@type": "Product", sku: [`elekka-${product.slug}`, defaultColour?.key, sizes[0]?.toLowerCase()].filter(Boolean).join("-"),
+      color: defaultColour?.label, size: sizes[0], offers: offerFor(baseUrl, defaultColour?.label, sizes[0]),
+    };
   }
 
   // Plusieurs coloris ou tailles : groupe de variantes (recommandé par Google)
@@ -150,11 +163,12 @@ export function productSchema(product: Product, inStock?: boolean, rating?: { av
       return {
         "@type": "Product",
         name: `${product.name} — ${c.label}${size ? ` — ${size}` : ""}`,
-        sku: `${product.slug}-${c.key}${size ? `-${size.toLowerCase()}` : ""}`,
+        // Même identifiant que dans les flux Google et ChatGPT
+        sku: `elekka-${product.slug}-${c.key}${size ? `-${size.toLowerCase()}` : ""}`,
         color: c.label,
         ...(size ? { size } : {}),
         image: firstImage(c) ?? common.image,
-        offers: offerFor(url),
+        offers: offerFor(url, c.label, size),
       };
     })),
   };

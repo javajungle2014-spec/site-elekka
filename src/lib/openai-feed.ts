@@ -37,12 +37,25 @@ const NEVER_SOLD = new Set(["enrenement-1", "enrenement-2", "renes-2"]);
 // Les rênes n'ont pas de taille (stock enregistré avec size = "")
 const NO_SIZE_SLUGS = new Set(["renes-1", "renes-2", "enrenement-1", "enrenement-2"]);
 
-const CATEGORY: Record<string, string> = {
-  Bridons: "Animaux et articles pour animaux > Articles pour chevaux > Équipement équestre > Bridons et filets",
-  Licols: "Animaux et articles pour animaux > Articles pour chevaux > Équipement équestre > Licols",
-  "Rênes": "Animaux et articles pour animaux > Articles pour chevaux > Équipement équestre > Rênes",
-  Pieces: "Animaux et articles pour animaux > Articles pour chevaux > Équipement équestre > Bridons et filets > Pièces détachées",
+/* Catégories de la taxonomie officielle Google (fr-FR), réutilisées pour ChatGPT.
+   https://www.google.com/basepages/producttype/taxonomy-with-ids.fr-FR.txt */
+export const TAXONOMY: Record<string, { id: number; path: string }> = {
+  Bridons: { id: 3426, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Brides" },
+  Licols: { id: 499710, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Licous pour chevaux" },
+  "Rênes": { id: 499709, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Rênes pour chevaux" },
+  Pieces: { id: 3426, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Brides" },
 };
+const CATEGORY: Record<string, string> = Object.fromEntries(Object.entries(TAXONOMY).map(([k, v]) => [k, v.path]));
+export const TAXONOMY_ID_BY_PATH: Record<string, number> = Object.fromEntries(Object.values(TAXONOMY).map((v) => [v.path, v.id]));
+
+/** Type de produit lisible (attribut Google product_type) */
+export function productTypeFor(item: FeedItem): string {
+  const g = item.group_id;
+  if (g.startsWith("elekka-muserolle") || g.startsWith("elekka-frontal") || g.startsWith("elekka-tetiere")) return "Équitation > Pièces détachées de filet";
+  if (g === "elekka-licol-1") return "Équitation > Licols en cuir";
+  if (g === "elekka-renes-1") return "Équitation > Rênes";
+  return "Équitation > Filets et bridons en cuir";
+}
 
 export type Availability = "in_stock" | "out_of_stock" | "pre_order" | "backorder" | "unknown";
 

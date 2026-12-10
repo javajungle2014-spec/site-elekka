@@ -47,7 +47,7 @@ export const products: Product[] = [
       "Têtière anatomique creusée pour la nuque",
       "Muserolle rembourrée 2,5 – 3 cm, fermeture côté gauche",
       "Browband Full 17\" / Cob 16\"",
-      "Rênes caoutchouc incluses",
+      "Rênes caoutchouc offertes",
       "Coloris Havana Brown ou Noir",
     ],
     colours: [

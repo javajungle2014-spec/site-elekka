@@ -3,7 +3,7 @@
 export function PerksMarquee() {
   const items = [
     "Livraison offerte",
-    "Rênes plates offertes",
+    "Rênes offertes",
     "Cuir pleine fleur",
     "Paiement sécurisé",
     "Conçu par des cavaliers",

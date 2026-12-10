@@ -8,6 +8,7 @@ import { EnrenementProductDetail } from "@/components/boutique/enrenement-produc
 import { productSchema, breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import { productFaq } from "@/lib/product-faq";
 import { getProductRating } from "@/lib/product-ratings";
+import { loadStock, availabilityFor } from "@/lib/openai-feed";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -54,9 +55,10 @@ export default async function ProductPage({
   const validColour = product.colours.find(c => c.key === couleur)?.key;
 
   const faqItems = productFaq[product.slug] ?? [];
-  const rating = await getProductRating(product.slug);
+  const [rating, stock] = await Promise.all([getProductRating(product.slug), loadStock()]);
+  const noSize = product.category === "Rênes";
   const jsonLd = [
-    productSchema(product, undefined, rating),
+    productSchema(product, (colour, size) => availabilityFor(stock, product.slug, colour, noSize ? "" : size ?? ""), rating),
     breadcrumbSchema([
       { name: "Accueil", url: SITE_URL },
       { name: "Boutique", url: `${SITE_URL}/boutique` },

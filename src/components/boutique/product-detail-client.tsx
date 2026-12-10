@@ -310,7 +310,7 @@ function ThumbnailRail({ images, selected, onSelect, productName }: {
                 {img.includes("|") ? (
                   <div className="absolute inset-0 flex flex-col gap-px">
                     {img.split("|").map((p, pi) => (
-                      <div key={pi} className="relative flex-1 overflow-hidden"><Image src={p} alt="" fill sizes="76px" className="object-cover" /></div>
+                      <div key={pi} className="relative flex-1 overflow-hidden"><Image src={p} alt={`${productName} vue ${i + 1}`} fill sizes="76px" className="object-cover" /></div>
                     ))}
                   </div>
                 ) : (
@@ -362,7 +362,7 @@ function ThumbnailStrip({ images, selected, onSelect, productName }: {
               {img.includes("|") ? (
                 <div className="absolute inset-0 flex flex-col gap-px">
                   {img.split("|").map((p, pi) => (
-                    <div key={pi} className="relative flex-1 overflow-hidden"><Image src={p} alt="" fill sizes="62px" className="object-cover" /></div>
+                    <div key={pi} className="relative flex-1 overflow-hidden"><Image src={p} alt={`${productName} vue ${i + 1}`} fill sizes="62px" className="object-cover" /></div>
                   ))}
                 </div>
               ) : (

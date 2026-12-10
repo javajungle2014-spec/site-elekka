@@ -7,7 +7,7 @@ import { existsSync, statSync } from "fs";
 import { join } from "path";
 import { gunzipSync, gzipSync } from "zlib";
 import { parquetReadObjects } from "hyparquet";
-import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, type FeedItem } from "../src/lib/openai-feed";
+import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, TAXONOMY, TAXONOMY_ID_BY_PATH, type FeedItem } from "../src/lib/openai-feed";
 import { toParquet } from "../src/lib/openai-feed-parquet";
 import { getServerPrice } from "../src/lib/prices";
 import { products } from "../src/lib/products";
@@ -74,6 +74,17 @@ async function main() {
   check(p0.item_id === i0.item_id && p0.price === i0.price, "Parquet : contenu différent du JSONL");
   check(Array.isArray(p0.target_countries) && (p0.target_countries as string[])[0] === "FR", "Parquet : target_countries n'est pas une liste");
   check(p0.is_eligible_search === true && p0.is_eligible_checkout === false, "Parquet : booléens incorrects");
+
+  // 9. Google : catégorie valide (taxonomie officielle), rênes sans taille
+  const validIds = new Set(Object.values(TAXONOMY).map((t) => t.id));
+  for (const it of items) check(validIds.has(TAXONOMY_ID_BY_PATH[it.product_category]), `${it.item_id} : catégorie Google inconnue`);
+  for (const it of items.filter((i) => i.group_id === "elekka-renes-1")) check(!it.size, `${it.item_id} : les rênes ne doivent pas avoir de taille`);
+
+  // 10. Offre Signature cohérente : 175 €, rênes offertes
+  for (const it of items.filter((i) => i.group_id === "elekka-signature")) {
+    check(it.price === "175.00 EUR", `${it.item_id} : prix Signature attendu 175.00 EUR`);
+    check(/rênes caoutchouc offertes/i.test(it.description) && !/rênes caoutchouc incluses/i.test(it.description), `${it.item_id} : la description doit dire « rênes offertes »`);
+  }
 
   // Résumé
   const groups = new Set(items.map((i) => i.group_id));

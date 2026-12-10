@@ -37,10 +37,10 @@ const CRITERIA = [
     note: "2,5 à 3 cm de rembourrage sur les modèles anatomiques.",
   },
   {
-    criterion: "Rênes incluses",
+    criterion: "Rênes offertes",
     elekka: true,
     grandes: false,
-    note: "Incluses sur Signature et Fusion. Offertes sur Essentiel.",
+    note: "Une paire de rênes caoutchouc offerte avec chaque filet.",
   },
   {
     criterion: "Prix inférieur à 200 €",

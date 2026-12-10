@@ -55,7 +55,7 @@ Mousse haute densité gainée de cuir. Épaisseur de 2,5 à 3 cm sur la museroll
 
 Acier inoxydable, finition argentée. Résistant à l'humidité, à la transpiration et à l'usure. Chaque boucle, anneau et attache est sélectionné pour sa solidité sur le long terme.
 
-**Rênes incluses** (modèles Signature et Fusion)
+**Rênes offertes** (avec chaque filet)
 
 Cuir pleine fleur avec grip caoutchouc intégré. Prise en main sûre et précise par tous les temps, sans alourdir le contact.
 

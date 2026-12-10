@@ -186,12 +186,12 @@ export function ProductCard({
                       <div className="absolute inset-0 flex flex-col gap-px">
                         {img.split("|").map((src, pi) => (
                           <div key={pi} className="relative flex-1 overflow-hidden">
-                            <Image src={src} alt="" fill sizes="72px" className="object-cover" />
+                            <Image src={src} alt={`${product.name} — vue ${i + 1}`} fill sizes="72px" className="object-cover" />
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <Image src={img} alt="" fill sizes="72px" className="object-cover" />
+                      <Image src={img} alt={`${product.name} — vue ${i + 1}`} fill sizes="72px" className="object-cover" />
                     )
                   ) : (
                     <div
