@@ -8,8 +8,9 @@ export const metadata: Metadata = {
   description: "Têtière en cuir pleine fleur, classique ou anatomique. Compatible avec tous les bridons Elekka.",
 };
 
-export default function TetierePage() {
+export default async function TetierePage({ searchParams }: { searchParams: Promise<{ modele?: string; couleur?: string; taille?: string }> }) {
+  const initial = await searchParams;
   return (
-    <PieceDetail piece={TETIERE} />
+    <PieceDetail piece={TETIERE} initial={initial} />
   );
 }

@@ -25,7 +25,7 @@ export const FEED_MARKET = {
   currency: "EUR",
 } as const;
 
-export const FEED_SELLER = "Elekka";
+export const FEED_SELLER = "Elekka Equestrian";
 const BRAND = "Elekka";
 const RETURN_DAYS = 14;
 const RETURN_POLICY_URL = `${SITE_URL}/cgv`;
@@ -108,7 +108,12 @@ export function money(amount: number): string {
 }
 
 const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
-const cleanImages = (list: string[] = []) => list.filter((i) => !i.includes("|")).map(abs);
+/* Les flux pointent vers des copies JPEG optimisées des photos (mêmes images, mêmes
+   dimensions, ~10 fois plus légères) : public/feed-images, générées par
+   scripts/build-feed-images.py. Le site, lui, garde les fichiers d'origine. */
+export const feedImagePath = (path: string) =>
+  path.startsWith("/products/") ? path.replace(/^\/products\//, "/feed-images/").replace(/\.(png|jpe?g|webp)$/i, ".jpg") : path;
+const cleanImages = (list: string[] = []) => list.filter((i) => !i.includes("|")).map(feedImagePath).map(abs);
 
 /** Texte simple : retire la mise en forme **gras** et normalise les espaces */
 function plain(text: string): string {
@@ -162,10 +167,19 @@ const PRODUCT_TITLE: Record<string, string> = {
   "renes-1": "Rênes caoutchouc Elekka à arrêtoirs en cuir",
 };
 
+/* Une phrase d'usage par famille : vocabulaire de recherche (filet pour cheval, bridon,
+   CSO, équipement équestre) employé naturellement, sans promesse nouvelle. */
+const USAGE: Record<string, string> = {
+  Bridons: "Un filet pour cheval en cuir pleine fleur, pensé pour le travail quotidien sur le plat comme à l'obstacle (CSO), au club comme en concours. Un équipement équestre de qualité sellerie, vendu en direct par Elekka Equestrian.",
+  Licols: "Un licol en cuir pour cheval, pour le pansage, la sortie au paddock et les déplacements en concours. Un équipement équestre de qualité sellerie, vendu en direct par Elekka Equestrian.",
+  "Rênes": "Des rênes pour cheval adaptées au travail sur le plat comme à l'obstacle (CSO), compatibles avec les filets Elekka. Vendues en direct par Elekka Equestrian.",
+};
+
 function productDescription(p: Product, colour: string, size?: string): string {
   const base = productDescriptions[p.slug] ?? p.longDescription ?? p.description;
   const points = p.highlights.length ? `\n\nPoints clés :\n- ${p.highlights.join("\n- ")}` : "";
-  const variant = `\n\nVariante : coloris ${colour}${size ? `, taille ${size}` : ""}. ${MATERIAL}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`;
+  const usage = USAGE[p.category] ? `\n\n${USAGE[p.category]}` : "";
+  const variant = `${usage}\n\nVariante : coloris ${colour}${size ? `, taille ${size}` : ""}. ${MATERIAL}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`;
   return plain(`${base}${points}${variant}`);
 }
 
@@ -179,7 +193,9 @@ function productItems(p: Product, stock: StockMap | null): FeedItem[] {
     const imgs = cleanImages(c.images);
     for (const size of sizes) {
       const item_id = [group, c.key, size?.toLowerCase()].filter(Boolean).join("-");
-      const url = c.key === p.defaultColour ? `${SITE_URL}/boutique/${p.slug}` : `${SITE_URL}/boutique/${p.slug}?couleur=${c.key}`;
+      // Lien qui ouvre la fiche avec ce coloris et cette taille déjà sélectionnés
+      const query = multi ? new URLSearchParams({ couleur: c.key, ...(size ? { taille: size } : {}) }).toString() : "";
+      const url = `${SITE_URL}/boutique/${p.slug}${query ? `?${query}` : ""}`;
       const baseTitle = PRODUCT_TITLE[p.slug] ?? p.name;
       items.push({
         item_id,
@@ -228,16 +244,18 @@ function pieceItems(stock: StockMap | null): FeedItem[] {
       const sizes = model.sizes ?? piece.sizes;
       const multi = colours.length * sizes.length > 1;
       const group = `elekka-${slug}`;
-      const specs = piece.specs.filter(([k]) => k !== "Expédition").map(([k, v]) => `${k} : ${v}`).join(". ");
+      // « Muserolle » + « Muserolle Signature » → « Muserolle Signature » (pas de répétition)
+      const modelName = model.label.toLowerCase().startsWith(piece.name.toLowerCase()) ? model.label.slice(piece.name.length).trim() : model.label;
+      const specs = piece.specs.filter(([k]) => !["Expédition", "Livraison"].includes(k)).map(([k, v]) => `${k} : ${v}`).join(". ");
       for (const c of colours) {
         const imgs = cleanImages(model.images?.[c.key as ColourKey]);
         for (const size of sizes) {
           const item_id = `${group}-${c.key}-${size.toLowerCase()}`;
           items.push({
             item_id,
-            title: [`${piece.name} ${model.label} Elekka en cuir pleine fleur`, c.label, size].join(" – "),
-            description: plain(`${piece.name} ${model.label} : ${model.desc}. ${piece.description} ${specs}.\n\nPièce détachée pour filet de bridon Elekka. Variante : coloris ${c.label}, taille ${size}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`),
-            url: `${SITE_URL}/boutique/${piece.slug}`,
+            title: [`${piece.name} ${modelName} Elekka en cuir pleine fleur`, c.label, size].join(" – "),
+            description: plain(`${piece.name} ${modelName} : ${model.desc}. ${piece.description} ${specs}.\n\nPièce détachée de rechange pour filet de cheval Elekka, à commander en ligne comme en sellerie : elle permet de remplacer une pièce usée ou d\'adapter son bridon sans racheter l\'ensemble. Variante : coloris ${c.label}, taille ${size}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`),
+            url: `${SITE_URL}/boutique/${piece.slug}?${new URLSearchParams({ modele: model.key, couleur: c.key, taille: size })}`,
             brand: BRAND,
             seller_name: FEED_SELLER,
             seller_url: SITE_URL,

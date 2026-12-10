@@ -66,11 +66,15 @@ function ThumbnailRail({ images, selected, onSelect, name }: {
   );
 }
 
-export function PieceDetail({ piece }: { piece: Piece; }) {
+export function PieceDetail({ piece, initial }: { piece: Piece; initial?: { modele?: string; couleur?: string; taille?: string } }) {
+  // Présélection depuis l'URL (liens des flux marchands) : ignorée si la valeur n'existe pas
+  const initModel = piece.models.find(m => m.key === initial?.modele) ?? piece.models[0];
+  const initColours = initModel?.colours ?? piece.colours;
+  const initSizes = initModel?.sizes ?? piece.sizes;
   const imgPos = piece.imagePosition ?? "center 70%";
-  const [model, setModel]           = useState<string>(piece.models[0]?.key ?? "");
-  const [colour, setColour]         = useState<ColourKey>(piece.colours[0].key);
-  const [size, setSize]             = useState<Size>(piece.sizes[0]);
+  const [model, setModel]           = useState<string>(initModel?.key ?? "");
+  const [colour, setColour]         = useState<ColourKey>((initColours.find(c => c.key === initial?.couleur) ?? initColours[0]).key);
+  const [size, setSize]             = useState<Size>(initSizes.find(s => s.toLowerCase() === initial?.taille?.toLowerCase()) ?? initSizes[0]);
   const [selectedImg, setSelectedImg] = useState(0);
   const [added, setAdded]           = useState(false);
   const [stockQty, setStockQty]     = useState<number | null>(null);

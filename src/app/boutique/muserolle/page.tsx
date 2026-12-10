@@ -8,8 +8,9 @@ export const metadata: Metadata = {
   description: "Muserolle en cuir pleine fleur, simple ou rembourrée. Compatible avec tous les bridons Elekka.",
 };
 
-export default function MuserollePage() {
+export default async function MuserollePage({ searchParams }: { searchParams: Promise<{ modele?: string; couleur?: string; taille?: string }> }) {
+  const initial = await searchParams;
   return (
-    <PieceDetail piece={MUSEROLLE} />
+    <PieceDetail piece={MUSEROLLE} initial={initial} />
   );
 }

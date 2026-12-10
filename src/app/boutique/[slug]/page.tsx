@@ -45,14 +45,15 @@ export default async function ProductPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ couleur?: string }>;
+  searchParams: Promise<{ couleur?: string; taille?: string }>;
 }) {
   const { slug } = await params;
-  const { couleur } = await searchParams;
+  const { couleur, taille } = await searchParams;
   const product = getProduct(slug);
   if (!product || product.hidden) notFound();
 
   const validColour = product.colours.find(c => c.key === couleur)?.key;
+  const validSize = product.sizes.find(s => s.toLowerCase() === taille?.toLowerCase());
 
   const faqItems = productFaq[product.slug] ?? [];
   const [rating, stock] = await Promise.all([getProductRating(product.slug), loadStock()]);
@@ -79,5 +80,5 @@ export default async function ProductPage({
   if (product.category === "Licols")      return <>{schema}<LicolProductDetail product={product} /></>;
   if (product.category === "Enrênements") return <>{schema}<EnrenementProductDetail product={product} /></>;
 
-  return <>{schema}<ProductDetailClient product={product} rating={rating} /></>;
+  return <>{schema}<ProductDetailClient product={product} rating={rating} initialColour={validColour} initialSize={validSize} /></>;
 }

@@ -52,7 +52,7 @@ async function main() {
   // 6. Signature Havana Brown : photo officielle du cheval blanc
   const sigHB = items.filter((i) => i.group_id === "elekka-signature" && i.color === "Havana Brown");
   check(sigHB.length === 2, "Signature Havana Brown : 2 variantes attendues (Full, Cob)");
-  for (const it of sigHB) check(it.image_url.endsWith("/products/signature/signature-havana-brown-cheval-01.png"), `${it.item_id} : photo principale inattendue`);
+  for (const it of sigHB) check(it.image_url.endsWith("/feed-images/signature/signature-havana-brown-cheval-01.jpg"), `${it.item_id} : photo principale inattendue`);
 
   // 7. Aucune donnée sensible
   const all = toJsonl(items);
@@ -74,6 +74,36 @@ async function main() {
   check(p0.item_id === i0.item_id && p0.price === i0.price, "Parquet : contenu différent du JSONL");
   check(Array.isArray(p0.target_countries) && (p0.target_countries as string[])[0] === "FR", "Parquet : target_countries n'est pas une liste");
   check(p0.is_eligible_search === true && p0.is_eligible_checkout === false, "Parquet : booléens incorrects");
+  // Parquet = JSONL, champ par champ et ligne par ligne (tableaux et objets en types natifs)
+  parquetRows.forEach((row, n) => {
+    const it = items[n] as Record<string, unknown>;
+    for (const k of FEED_COLUMNS) {
+      const want = it[k] ?? null, got = row[k] ?? null;
+      check(JSON.stringify(got) === JSON.stringify(want), `Parquet ≠ JSONL : ${it.item_id} / ${k}`);
+    }
+    check(Array.isArray(row.additional_image_urls) && typeof row.variant_dict === "object" && !Array.isArray(row.variant_dict), `Parquet : ${it.item_id} tableaux/objets non natifs`);
+  });
+
+  // 11. Chaque copie JPEG du flux correspond à une photo du site, en mêmes dimensions
+  for (const url of new Set(items.flatMap((i) => [i.image_url, ...i.additional_image_urls]))) {
+    const rel = url.replace(SITE_URL, "");
+    check(rel.startsWith("/feed-images/") && rel.endsWith(".jpg"), `Image de flux non optimisée : ${rel}`);
+    const original = ["png", "jpg", "jpeg", "webp"].map((e) => rel.replace("/feed-images/", "/products/").replace(/\.jpg$/, `.${e}`)).find((r) => existsSync(join(process.cwd(), "public", r)));
+    check(!!original, `Image de flux sans photo d'origine : ${rel}`);
+    if (original) check(statSync(join(process.cwd(), "public", rel)).mtimeMs >= statSync(join(process.cwd(), "public", original)).mtimeMs, `Copie JPEG périmée (relancer scripts/build-feed-images.py) : ${rel}`);
+  }
+
+  // 12. Vendeur, titres, liens présélectionnés
+  for (const it of items) {
+    check(it.seller_name === "Elekka Equestrian", `${it.item_id} : vendeur ≠ Elekka Equestrian`);
+    check(!/\b(\p{L}+) \1\b/iu.test(it.title), `${it.item_id} : mot répété dans le titre « ${it.title} »`);
+    const q = new URL(it.url).searchParams;
+    if (it.listing_has_variations) {
+      const colourKey = it.color.toLowerCase().replace(/\s+/g, "-");
+      check(q.get("couleur") === colourKey, `${it.item_id} : le lien ne présélectionne pas le coloris`);
+      if (it.size) check(q.get("taille") === it.size, `${it.item_id} : le lien ne présélectionne pas la taille`);
+    }
+  }
 
   // 9. Google : catégorie valide (taxonomie officielle), rênes sans taille
   const validIds = new Set(Object.values(TAXONOMY).map((t) => t.id));

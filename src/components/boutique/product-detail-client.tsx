@@ -381,10 +381,10 @@ function ThumbnailStrip({ images, selected, onSelect, productName }: {
 }
 
 /* ─── Composant principal ────────────────────────────────────────────── */
-export function ProductDetailClient({ product, rating }: { product: Product; rating?: { avg: number; count: number } | null }) {
+export function ProductDetailClient({ product, rating, initialColour, initialSize }: { product: Product; rating?: { avg: number; count: number } | null; initialColour?: string; initialSize?: string }) {
   const [selectedDiscipline, setSelectedDiscipline] = useState<string | null>("multi");
-  const [selectedColour, setSelectedColour] = useState(product.defaultColour);
-  const [selectedSize, setSelectedSize]     = useState<string | null>(product.defaultSize);
+  const [selectedColour, setSelectedColour] = useState((initialColour ?? product.defaultColour) as typeof product.defaultColour);
+  const [selectedSize, setSelectedSize]     = useState<string | null>(initialSize ?? product.defaultSize);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedReins, setSelectedReins]   = useState<string | null>("caoutchouc");
   const [selectedEquip, setSelectedEquip]   = useState<string | null>(null);
