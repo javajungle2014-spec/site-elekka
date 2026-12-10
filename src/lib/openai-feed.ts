@@ -45,8 +45,6 @@ export const TAXONOMY: Record<string, { id: number; path: string }> = {
   "Rênes": { id: 499709, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Rênes pour chevaux" },
   Pieces: { id: 3426, path: "Équipements sportifs > Loisirs de plein air > Équitation > Harnachement > Brides" },
 };
-const CATEGORY: Record<string, string> = Object.fromEntries(Object.entries(TAXONOMY).map(([k, v]) => [k, v.path]));
-export const TAXONOMY_ID_BY_PATH: Record<string, number> = Object.fromEntries(Object.values(TAXONOMY).map((v) => [v.path, v.id]));
 
 /** Type de produit lisible (attribut Google product_type) */
 export function productTypeFor(item: FeedItem): string {
@@ -87,6 +85,11 @@ export type FeedItem = {
   accepts_returns: boolean;
   return_deadline_in_days: number;
   return_policy: string;
+  /** Avis produits vérifiés (reliés à une commande contenant ce produit). 0 = aucun avis ;
+      absent si la source d'avis est illisible. Jamais d'avis de la marque (Trustpilot). */
+  review_count?: number;
+  /** Moyenne sur 5, deux décimales — uniquement si review_count > 0 */
+  star_rating?: string;
   is_eligible_search: boolean;
   is_eligible_checkout: boolean;
   is_ads_eligible: boolean;
@@ -98,7 +101,7 @@ export const FEED_COLUMNS: (keyof FeedItem)[] = [
   "image_url", "additional_image_urls", "price", "availability", "target_countries",
   "store_country", "group_id", "listing_has_variations", "variant_dict", "offer_id",
   "product_category", "material", "color", "size", "condition", "shipping_price",
-  "accepts_returns", "return_deadline_in_days", "return_policy",
+  "accepts_returns", "return_deadline_in_days", "return_policy", "review_count", "star_rating",
   "is_eligible_search", "is_eligible_checkout", "is_ads_eligible",
 ];
 
@@ -119,6 +122,44 @@ const cleanImages = (list: string[] = []) => list.filter((i) => !i.includes("|")
 /** Texte simple : retire la mise en forme **gras** et normalise les espaces */
 function plain(text: string): string {
   return text.replace(/\*\*/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 5000);
+}
+
+/* ── Avis produits vérifiés ──
+   Même règle que la note affichée sur les fiches (src/lib/product-ratings.ts) : avis publiés,
+   reliés à une commande réelle contenant le produit. Clé : slug du panier (group_id sans « elekka- »). */
+type ReviewMap = Map<string, { count: number; avg: number }>;
+
+export async function loadProductReviews(): Promise<ReviewMap | null> {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return null;
+    const supabase = createClient(url, key);
+    const { data: reviews, error } = await supabase
+      .from("reviews").select("rating, order_number").eq("active", true).not("order_number", "is", null);
+    if (error || !reviews) return null;
+    const map: ReviewMap = new Map();
+    if (reviews.length === 0) return map;
+    const numbers = [...new Set(reviews.map((r) => String(r.order_number).toUpperCase()))];
+    const { data: orders, error: e2 } = await supabase.from("orders").select("order_number, items").in("order_number", numbers);
+    if (e2 || !orders) return null;
+    const slugsByOrder = new Map<string, Set<string>>();
+    for (const o of orders as { order_number: string; items: { slug?: string }[] | null }[]) {
+      slugsByOrder.set(String(o.order_number).toUpperCase(), new Set((Array.isArray(o.items) ? o.items : []).map((i) => i.slug).filter((s): s is string => !!s)));
+    }
+    const sums = new Map<string, { n: number; total: number }>();
+    for (const r of reviews) {
+      const rating = Number(r.rating);
+      if (!(rating >= 1 && rating <= 5)) continue;
+      for (const slug of slugsByOrder.get(String(r.order_number).toUpperCase()) ?? []) {
+        const s = sums.get(slug) ?? { n: 0, total: 0 };
+        s.n += 1; s.total += rating; sums.set(slug, s);
+      }
+    }
+    for (const [slug, s] of sums) map.set(slug, { count: s.n, avg: s.total / s.n });
+    return map;
+  } catch {
+    return null;
+  }
 }
 
 /* ── Stock réel ── */
@@ -161,27 +202,53 @@ export function availabilityFor(stock: StockMap | null, slug: string, colourLabe
 }
 
 /* ── Produits du catalogue (filets, licols, rênes) ── */
+/* Titres : type de produit + modèle + marque + matière, puis coloris et taille. */
 const PRODUCT_TITLE: Record<string, string> = {
-  signature: "Bridon anatomique Elekka Signature",
-  essentiel: "Bridon Elekka Essentiel",
-  "licol-1": "Licol en cuir Elekka Horizon",
+  signature: "Bridon anatomique Signature Elekka en cuir pleine fleur",
+  essentiel: "Bridon classique Essentiel Elekka en cuir pleine fleur",
+  "licol-1": "Licol Horizon Elekka en cuir pleine fleur",
   "renes-1": "Rênes caoutchouc Elekka à arrêtoirs en cuir",
 };
 
-/* Une phrase d'usage par famille : vocabulaire de recherche (filet pour cheval, bridon,
-   CSO, équipement équestre) employé naturellement, sans promesse nouvelle. */
-const USAGE: Record<string, string> = {
-  Bridons: "Un filet pour cheval en cuir pleine fleur, pensé pour le travail quotidien sur le plat comme à l'obstacle (CSO), au club comme en concours. Un équipement équestre de qualité sellerie, vendu en direct par Elekka Equestrian.",
-  Licols: "Un licol en cuir pour cheval, pour le pansage, la sortie au paddock et les déplacements en concours. Un équipement équestre de qualité sellerie, vendu en direct par Elekka Equestrian.",
-  "Rênes": "Des rênes pour cheval adaptées au travail sur le plat comme à l'obstacle (CSO), compatibles avec les filets Elekka. Vendues en direct par Elekka Equestrian.",
+/* Catégorie descriptive du flux OpenAI (du général au particulier). Sans rapport avec les
+   identifiants numériques Google, gérés uniquement par le flux Google (googleCategoryId). */
+const OPENAI_CATEGORY: Record<string, string> = {
+  signature: "Sports et loisirs > Équitation > Sellerie > Bridons anatomiques",
+  essentiel: "Sports et loisirs > Équitation > Sellerie > Bridons classiques",
+  "licol-1": "Sports et loisirs > Équitation > Équipement du cheval > Licols en cuir",
+  "renes-1": "Sports et loisirs > Équitation > Sellerie > Rênes",
+  muserolle: "Sports et loisirs > Équitation > Sellerie > Pièces détachées > Muserolles",
+  frontal: "Sports et loisirs > Équitation > Sellerie > Pièces détachées > Frontaux",
+  tetiere: "Sports et loisirs > Équitation > Sellerie > Pièces détachées > Têtières",
 };
+
+/** Catégorie Google (taxonomie officielle, identifiant numérique) — flux Google uniquement */
+export function googleCategoryId(item: FeedItem): number {
+  if (item.group_id === "elekka-licol-1") return TAXONOMY.Licols.id;
+  if (item.group_id === "elekka-renes-1") return TAXONOMY["Rênes"].id;
+  return TAXONOMY.Bridons.id;
+}
+
+/* Textes factuels repris des fiches du site — aucune caractéristique ajoutée. */
+const SIZE_GUIDE = "Taille Full : chevaux de selle et de sport standards, généralement à partir d'environ 1,65 m au garrot. Taille Cob : poneys D, petits chevaux ou têtes fines, généralement jusqu'à environ 1,65 m. Les modèles Elekka se règlent sur plusieurs crans.";
+const USAGE: Record<string, string> = {
+  Bridons: "Un filet pour cheval (bridon) en cuir pleine fleur, pour le travail quotidien sur le plat comme à l'obstacle (CSO), au club comme en concours. Les muserolles, frontaux et têtières Elekka sont aussi vendus à l'unité comme pièces détachées de sellerie, compatibles avec les bridons de la gamme.",
+  Licols: "Un licol en cuir pour cheval, pour le pansage, la sortie au paddock et les déplacements en concours. Un équipement équestre sobre qui peut aussi faire un cadeau pour un cavalier ou un propriétaire.",
+  "Rênes": "Des rênes caoutchouc pour le travail sur le plat comme à l'obstacle (CSO), compatibles avec les filets Elekka. Un équipement équestre qui peut aussi faire un cadeau pour un cavalier.",
+};
+const SELLER_LINE = "Vendu en direct par Elekka Equestrian, marque française de sellerie, sur sa boutique officielle. Livraison offerte en France métropolitaine (5 à 7 jours ouvrés), retours sous 14 jours.";
 
 function productDescription(p: Product, colour: string, size?: string): string {
   const base = productDescriptions[p.slug] ?? p.longDescription ?? p.description;
-  const points = p.highlights.length ? `\n\nPoints clés :\n- ${p.highlights.join("\n- ")}` : "";
+  // Les points « Coloris … » et « Tailles … » sont remplacés par la variante précise de la ligne
+  const kept = p.highlights.filter((h) => !/^(coloris|tailles?)\b/i.test(h));
+  const points = kept.length ? `\n\nPoints clés :\n- ${kept.join("\n- ")}` : "";
   const usage = USAGE[p.category] ? `\n\n${USAGE[p.category]}` : "";
-  const variant = `${usage}\n\nVariante : coloris ${colour}${size ? `, taille ${size}` : ""}. ${MATERIAL}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`;
-  return plain(`${base}${points}${variant}`);
+  const priceFr = `${p.priceEUR.toFixed(2).replace(".", ",").replace(/,00$/, "")} €`;
+  const offer = p.category === "Bridons" ? `\n\nPrix : ${priceFr}, rênes caoutchouc offertes avec le filet.` : "";
+  const sizeInfo = size && p.category === "Bridons" ? ` ${SIZE_GUIDE}` : "";
+  const variant = `\n\nCette référence : coloris ${colour}${size ? `, taille ${size}` : ""}, ${MATERIAL.toLowerCase()}.${sizeInfo}`;
+  return plain(`${base}${points}${usage}${offer}${variant}\n\n${SELLER_LINE}`);
 }
 
 function productItems(p: Product, stock: StockMap | null): FeedItem[] {
@@ -216,7 +283,7 @@ function productItems(p: Product, stock: StockMap | null): FeedItem[] {
         listing_has_variations: multi,
         ...(multi ? { variant_dict: { color: c.label, ...(size ? { size } : {}) } } : {}),
         offer_id: `offer-${item_id}`,
-        product_category: CATEGORY[p.category] ?? CATEGORY.Bridons,
+        product_category: OPENAI_CATEGORY[p.slug] ?? OPENAI_CATEGORY.essentiel,
         material: MATERIAL,
         color: c.label,
         ...(size ? { size } : {}),
@@ -235,6 +302,14 @@ function productItems(p: Product, stock: StockMap | null): FeedItem[] {
 }
 
 /* ── Pièces détachées (muserolle, frontal, têtière) ── */
+const PIECE_TITLE: Record<string, string> = {
+  "muserolle-essentiel": "Muserolle française Essentiel",
+  "muserolle-signature": "Muserolle rembourrée Signature",
+  "frontal-essentiel": "Frontal droit Essentiel",
+  "frontal-signature": "Frontal incurvé Signature",
+  "tetiere-essentiel": "Têtière classique Essentiel",
+  "tetiere-signature": "Têtière anatomique Signature",
+};
 function pieceItems(stock: StockMap | null): FeedItem[] {
   const items: FeedItem[] = [];
   for (const piece of PIECES) {
@@ -254,8 +329,8 @@ function pieceItems(stock: StockMap | null): FeedItem[] {
           const item_id = `${group}-${c.key}-${size.toLowerCase()}`;
           items.push({
             item_id,
-            title: [`${piece.name} ${modelName} Elekka en cuir pleine fleur`, c.label, size].join(" – "),
-            description: plain(`${piece.name} ${modelName} : ${model.desc}. ${piece.description} ${specs}.\n\nPièce détachée de rechange pour filet de cheval Elekka, à commander en ligne comme en sellerie : elle permet de remplacer une pièce usée ou d\'adapter son bridon sans racheter l\'ensemble. Variante : coloris ${c.label}, taille ${size}. Livraison offerte en France, retours sous ${RETURN_DAYS} jours.`),
+            title: [`${PIECE_TITLE[slug] ?? `${piece.name} ${modelName}`} Elekka en cuir pleine fleur`, c.label, size].join(" – "),
+            description: plain(`${PIECE_TITLE[slug] ?? `${piece.name} ${modelName}`} Elekka : ${model.desc}. ${piece.description} ${specs}.\n\nPièce détachée de sellerie vendue à l\'unité : elle permet de remplacer une pièce usée ou de faire évoluer son filet pour cheval sans racheter le bridon complet.\n\nCette référence : coloris ${c.label}, taille ${size}, ${MATERIAL.toLowerCase()}. ${SIZE_GUIDE}\n\n${SELLER_LINE}`),
             url: `${SITE_URL}/boutique/${piece.slug}?${new URLSearchParams({ modele: model.key, couleur: c.key, taille: size })}`,
             brand: BRAND,
             seller_name: FEED_SELLER,
@@ -270,7 +345,7 @@ function pieceItems(stock: StockMap | null): FeedItem[] {
             listing_has_variations: multi,
             ...(multi ? { variant_dict: { color: c.label, size } } : {}),
             offer_id: `offer-${item_id}`,
-            product_category: CATEGORY.Pieces,
+            product_category: OPENAI_CATEGORY[piece.slug],
             material: MATERIAL,
             color: c.label,
             size,
@@ -295,6 +370,7 @@ export function validateFeed(items: FeedItem[]): string[] {
   const errors: string[] = [];
   const ids = new Set<string>(), offers = new Set<string>();
   const groups = new Map<string, Set<string>>();
+  const keysByGroup = new Map<string, string>();
   const required: (keyof FeedItem)[] = ["item_id", "title", "description", "url", "brand", "seller_name", "image_url", "price", "availability", "target_countries", "store_country"];
   if (items.length === 0) errors.push("Flux vide");
   for (const it of items) {
@@ -312,6 +388,17 @@ export function validateFeed(items: FeedItem[]): string[] {
     if (it.title.length > 150) errors.push(`${it.item_id} : titre trop long`);
     if (it.listing_has_variations) {
       if (it.group_id === it.item_id) errors.push(`${it.item_id} : group_id identique à item_id`);
+      const vd = it.variant_dict;
+      if (!vd || typeof vd !== "object" || Array.isArray(vd) || Object.keys(vd).length === 0) errors.push(`${it.item_id} : variant_dict manquant ou vide`);
+      else {
+        for (const [k, v] of Object.entries(vd)) if (typeof k !== "string" || !k || typeof v !== "string" || !v) errors.push(`${it.item_id} : clé ou valeur de variant_dict invalide`);
+        if (vd.color !== undefined && vd.color !== it.color) errors.push(`${it.item_id} : variant_dict.color ≠ color`);
+        if ((vd.size ?? undefined) !== (it.size ?? undefined)) errors.push(`${it.item_id} : variant_dict.size ≠ size`);
+        const keys = Object.keys(vd).sort().join(",");
+        const groupKeys = keysByGroup.get(it.group_id);
+        if (groupKeys !== undefined && groupKeys !== keys) errors.push(`${it.group_id} : options différentes entre variantes (${groupKeys} / ${keys})`);
+        keysByGroup.set(it.group_id, keys);
+      }
       const combo = JSON.stringify(it.variant_dict);
       const set = groups.get(it.group_id) ?? new Set();
       if (set.has(combo)) errors.push(`${it.group_id} : combinaison de variante en double ${combo}`);
@@ -323,11 +410,17 @@ export function validateFeed(items: FeedItem[]): string[] {
 
 /** Catalogue complet, prêt à exporter. Lève une erreur si un contrôle échoue. */
 export async function buildFeed(): Promise<{ items: FeedItem[]; stockKnown: boolean }> {
-  const stock = await loadStock();
+  const [stock, reviews] = await Promise.all([loadStock(), loadProductReviews()]);
   const items = [
     ...products.filter((p) => !p.hidden && !NEVER_SOLD.has(p.slug)).flatMap((p) => productItems(p, stock)),
     ...pieceItems(stock),
   ];
+  // Avis mutualisés par produit (même agrégat sur chaque variante, jamais additionné)
+  if (reviews) for (const it of items) {
+    const r = reviews.get(it.group_id.replace(/^elekka-/, ""));
+    it.review_count = r?.count ?? 0;
+    if (r && r.count > 0) it.star_rating = r.avg.toFixed(2);
+  }
   const errors = validateFeed(items);
   if (errors.length) throw new Error(`Flux OpenAI invalide :\n${errors.join("\n")}`);
   return { items, stockKnown: stock !== null };

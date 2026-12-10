@@ -1,4 +1,4 @@
-import { buildFeed, productTypeFor, TAXONOMY_ID_BY_PATH, type FeedItem } from "@/lib/openai-feed";
+import { buildFeed, productTypeFor, googleCategoryId, type FeedItem } from "@/lib/openai-feed";
 import { SITE_URL } from "@/lib/site";
 
 /* Flux Google Merchant Center (fiches gratuites et Shopping).
@@ -43,7 +43,7 @@ ${it.additional_image_urls.slice(0, 10).map((u) => `      <g:additional_image_li
       <g:brand>${xml(it.brand)}</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
       <g:mpn>${xml(mpn(it))}</g:mpn>
-      <g:google_product_category>${TAXONOMY_ID_BY_PATH[it.product_category]}</g:google_product_category>
+      <g:google_product_category>${googleCategoryId(it)}</g:google_product_category>
       <g:product_type>${cdata(productTypeFor(it))}</g:product_type>
       <g:material>${xml(it.material)}</g:material>
       <g:color>${xml(it.color)}</g:color>

@@ -7,7 +7,7 @@ import { existsSync, statSync } from "fs";
 import { join } from "path";
 import { gunzipSync, gzipSync } from "zlib";
 import { parquetReadObjects, parquetMetadata } from "hyparquet";
-import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, TAXONOMY, TAXONOMY_ID_BY_PATH, type FeedItem } from "../src/lib/openai-feed";
+import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, TAXONOMY, googleCategoryId, type FeedItem } from "../src/lib/openai-feed";
 import { toParquet } from "../src/lib/openai-feed-parquet";
 import { getServerPrice } from "../src/lib/prices";
 import { products } from "../src/lib/products";
@@ -125,7 +125,8 @@ async function main() {
 
   // 9. Google : catégorie valide (taxonomie officielle), rênes sans taille
   const validIds = new Set(Object.values(TAXONOMY).map((t) => t.id));
-  for (const it of items) check(validIds.has(TAXONOMY_ID_BY_PATH[it.product_category]), `${it.item_id} : catégorie Google inconnue`);
+  for (const it of items) check(validIds.has(googleCategoryId(it)), `${it.item_id} : catégorie Google inconnue`);
+  for (const it of items) check(/^Sports et loisirs > Équitation > /.test(it.product_category) && !/\d/.test(it.product_category), `${it.item_id} : catégorie OpenAI non descriptive`);
   for (const it of items.filter((i) => i.group_id === "elekka-renes-1")) check(!it.size, `${it.item_id} : les rênes ne doivent pas avoir de taille`);
 
   // 10. Offre Signature cohérente : 175 €, rênes offertes
@@ -133,6 +134,98 @@ async function main() {
     check(it.price === "175.00 EUR", `${it.item_id} : prix Signature attendu 175.00 EUR`);
     check(/rênes caoutchouc offertes/i.test(it.description) && !/rênes caoutchouc incluses/i.test(it.description), `${it.item_id} : la description doit dire « rênes offertes »`);
   }
+
+  // 13. Schéma Stable OpenAI : uniquement des champs documentés, types attendus
+  const STABLE_FIELDS = new Set(["item_id","title","description","url","brand","seller_name","image_url","availability","price","is_eligible_search","group_id","listing_has_variations","variant_dict","offer_id","gtin","mpn","condition","product_category","material","color","size","gender","age_group","dimensions","length","width","height","dimensions_unit","weight","item_weight_unit","additional_image_urls","sale_price","seller_url","shipping_price","shipping","accepts_returns","return_deadline_in_days","return_policy","review_count","star_rating","marketplace_seller","size_system","store_review_count","store_star_rating","accepts_exchanges","is_digital","target_countries","store_country","is_ads_eligible","ads_metadata","is_eligible_checkout","seller_privacy_policy","seller_tos"]);
+  const REQUIRED = ["item_id","title","description","url","brand","seller_name","image_url","availability","price","target_countries","store_country"] as const;
+  const NOT_ENABLED = ["shipping","marketplace_seller","size_system","store_review_count","store_star_rating","accepts_exchanges","is_digital","ads_metadata","gtin","mpn","sale_price","gender","age_group","dimensions","weight"];
+  for (const it of items) {
+    const rec = it as Record<string, unknown>;
+    for (const k of Object.keys(rec)) check(STABLE_FIELDS.has(k), `${it.item_id} : champ non documenté « ${k} »`);
+    for (const k of NOT_ENABLED) check(!(k in rec), `${it.item_id} : champ « ${k} » envoyé sans donnée réelle ni activation`);
+    for (const k of REQUIRED) {
+      const v = rec[k];
+      check(v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0), `${it.item_id} : champ obligatoire vide (${k})`);
+    }
+    for (const k of ["item_id","title","description","url","brand","seller_name","image_url","price","store_country","group_id","offer_id","product_category","material","color","condition","shipping_price","return_policy","seller_url"])
+      check(typeof rec[k] === "string", `${it.item_id} : ${k} doit être une chaîne`);
+    for (const k of ["listing_has_variations","accepts_returns","is_eligible_search","is_eligible_checkout","is_ads_eligible"]) check(typeof rec[k] === "boolean", `${it.item_id} : ${k} doit être un booléen`);
+    check(Number.isInteger(it.return_deadline_in_days) && it.return_deadline_in_days > 0, `${it.item_id} : délai de retour invalide`);
+    check(["in_stock","out_of_stock","pre_order","backorder","unknown"].includes(it.availability), `${it.item_id} : disponibilité invalide`);
+    check(/^\d+\.\d{2} EUR$/.test(it.price) && /^\d+\.\d{2} EUR$/.test(it.shipping_price) && it.shipping_price === "0.00 EUR", `${it.item_id} : prix ou livraison mal formés`);
+    check(JSON.stringify(it.target_countries) === '["FR"]' && it.store_country === "FR", `${it.item_id} : marché modifié`);
+    check(it.is_eligible_search === true && it.is_eligible_checkout === false && it.is_ads_eligible === false, `${it.item_id} : drapeaux OpenAI modifiés`);
+    check(it.accepts_returns === true && it.return_deadline_in_days === 14 && it.return_policy === `${SITE_URL}/cgv`, `${it.item_id} : conditions de retour`);
+    check(it.seller_url === SITE_URL && it.brand === "Elekka" && it.condition === "new", `${it.item_id} : vendeur / marque / état`);
+    check(it.title.length <= 150 && it.description.length <= 5000, `${it.item_id} : titre ou description trop long`);
+    check(!/[€]/.test(it.price) && !/\*\*|<[a-z]/i.test(it.description), `${it.item_id} : symbole € ou mise en forme dans un champ technique`);
+    check(!it.url.match(/\.(png|jpe?g|webp)(\?|$)/i), `${it.item_id} : url pointe vers une image`);
+    check(!it.additional_image_urls.includes(it.image_url) && new Set(it.additional_image_urls).size === it.additional_image_urls.length, `${it.item_id} : photos en double`);
+    const colourSlug = it.color.toLowerCase().replace(/\s+/g, "-");
+    for (const u of it.additional_image_urls) check(u.includes(colourSlug), `${it.item_id} : photo d'un autre coloris ${u}`);
+    // Avis : jamais de note sans avis, jamais d'avis de marque
+    if (it.review_count !== undefined) check(Number.isInteger(it.review_count) && it.review_count >= 0, `${it.item_id} : review_count invalide`);
+    check(it.star_rating === undefined || ((it.review_count ?? 0) > 0 && /^\d\.\d{2}$/.test(it.star_rating) && Number(it.star_rating) <= 5), `${it.item_id} : star_rating sans avis ou mal formé`);
+    // Pas de variante = pas de variant_dict
+    if (!it.listing_has_variations) check(it.variant_dict === undefined, `${it.item_id} : variant_dict sans variantes`);
+  }
+  // Groupes : même ensemble de clés, combinaisons uniques, group_id ≠ item_id
+  const byGroup = new Map<string, FeedItem[]>();
+  for (const it of items) byGroup.set(it.group_id, [...(byGroup.get(it.group_id) ?? []), it]);
+  for (const [g, list] of byGroup) {
+    check(list.every((i) => i.listing_has_variations === (list.length > 1)), `${g} : listing_has_variations incohérent`);
+    check(new Set(list.map((i) => Object.keys(i.variant_dict ?? {}).sort().join(","))).size === 1, `${g} : options différentes dans le groupe`);
+    check(new Set(list.map((i) => i.review_count)).size === 1 && new Set(list.map((i) => i.star_rating)).size === 1, `${g} : avis différents entre variantes`);
+  }
+  // Cas particuliers demandés
+  const sig = items.filter((i) => i.group_id === "elekka-signature");
+  check(["Havana Brown|Full","Havana Brown|Cob","Noir|Full","Noir|Cob"].every((c) => sig.some((i) => `${i.color}|${i.size}` === c)), "Signature : une des 4 combinaisons manque");
+  for (const i of sig.filter((x) => x.color === "Noir")) check(i.image_url.includes("signature-noir"), `${i.item_id} : photo principale non noire`);
+  check(items.some((i) => !i.listing_has_variations), "Aucun produit sans variante testé");
+  check(items.some((i) => i.availability === "out_of_stock"), "Aucune référence en rupture testée");
+  check(!items.some((i) => i.group_id === "elekka-essentiel" && i.color === "Noir"), "Essentiel Noir présent sans photo officielle");
+
+  // 14. JSONL : une ligne = un objet complet, UTF-8 sans BOM, aucun double encodage
+  const jsonlText = toJsonl(items);
+  check(!jsonlText.startsWith("﻿") && !jsonlText.trimStart().startsWith("["), "JSONL : BOM ou tableau englobant");
+  jsonlText.trim().split("\n").forEach((line, n) => {
+    const o = JSON.parse(line);
+    check(o && typeof o === "object" && !Array.isArray(o), `JSONL ligne ${n + 1} : pas un objet`);
+    check(o.variant_dict === undefined || (typeof o.variant_dict === "object" && !Array.isArray(o.variant_dict)), `JSONL ligne ${n + 1} : variant_dict n'est pas un objet JSON`);
+    check(Array.isArray(o.additional_image_urls) && Array.isArray(o.target_countries), `JSONL ligne ${n + 1} : tableaux mal formés`);
+  });
+
+  // 15. CSV relu par un vrai parseur, puis normalisé et comparé au JSONL
+  const csvRows = parseCsv(toCsv(items));
+  const header = csvRows.shift()!;
+  check(!toCsv(items).startsWith("﻿"), "CSV : BOM");
+  csvRows.forEach((cells, n) => {
+    const it = items[n] as Record<string, unknown>;
+    check(cells.length === header.length, `CSV ligne ${n + 2} : nombre de cellules`);
+    header.forEach((k, c) => {
+      const raw = cells[c];
+      const want = it[k];
+      let got: unknown = raw === "" ? undefined : raw;
+      if (k === "additional_image_urls") got = raw ? raw.split(",") : [];
+      else if (k === "target_countries" || k === "variant_dict") got = raw ? JSON.parse(raw) : undefined;
+      else if (typeof want === "boolean") { check(raw === "true" || raw === "false", `CSV ${it.item_id} : booléen ${k} = ${raw}`); got = raw === "true"; }
+      else if (typeof want === "number") got = Number(raw);
+      check(JSON.stringify(got) === JSON.stringify(want), `CSV ≠ JSONL : ${it.item_id} / ${k}`);
+    });
+  });
+
+  // 16. Jeux de test locaux (distincts du flux réel) : la validation doit refuser les structures fautives
+  const base = items.find((i) => i.listing_has_variations)!;
+  const bad = (patch: Record<string, unknown>) => validateFeed([{ ...base, ...patch } as FeedItem, { ...base, item_id: base.item_id + "-x", offer_id: base.offer_id + "-x", variant_dict: { ...base.variant_dict, color: "Autre" }, color: "Autre" } as FeedItem]);
+  check(bad({ variant_dict: [["color", base.color]] }).length > 0, "Régression : tableau de paires accepté pour variant_dict");
+  check(bad({ variant_dict: JSON.stringify(base.variant_dict) }).length > 0, "Régression : variant_dict doublement encodé accepté");
+  check(bad({ variant_dict: {} }).length > 0, "Régression : variant_dict vide accepté pour une variante");
+  check(bad({ variant_dict: { ...base.variant_dict, color: "" } }).length > 0, "Régression : valeur vide acceptée");
+  check(bad({ variant_dict: { ...base.variant_dict, color: "Noir" } }).length > 0, "Régression : variant_dict ≠ color accepté");
+  check(bad({ variant_dict: { colour: base.color } }).length > 0, "Régression : clés différentes dans un groupe acceptées");
+  check(bad({ group_id: base.item_id }).length > 0, "Régression : group_id = item_id accepté");
+  check(bad({ price: "175,00 €" }).length > 0, "Régression : prix mal formé accepté");
+  check(validateFeed([]).length > 0, "Régression : flux vide accepté");
 
   // Résumé
   const groups = new Set(items.map((i) => i.group_id));
@@ -151,3 +244,18 @@ async function main() {
 }
 
 main().catch((e) => { console.error("❌", e instanceof Error ? e.message : e); process.exit(1); });
+
+/** Lecteur CSV minimal conforme RFC 4180 (guillemets doublés, retours à la ligne entre guillemets) */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = []; let row: string[] = []; let cell = ""; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\r" && text[i + 1] === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
