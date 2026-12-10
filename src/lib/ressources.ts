@@ -8,6 +8,8 @@ export type Article = {
   content: { heading?: string; body: string }[];
   keywords: string[];
   ctaProduct?: { href: string; label: string };
+  /** Article conservé mais non publié (ex. produit retiré de la vente) */
+  hidden?: boolean;
 };
 
 export const conseils: Article[] = [
@@ -232,11 +234,11 @@ export const conseils: Article[] = [
       },
       {
         heading: "La têtière : libérer la nuque sans laisser glisser",
-        body: "La têtière doit se positionner juste derrière les oreilles sans les écraser. Vous devez pouvoir glisser deux doigts à plat entre la têtière et la nuque du cheval. Si c'est trop serré, la pression sur les oreilles et la nuque peut perturber le cheval pendant le travail. Si c'est trop lâche, le filet descend et perd sa stabilité. Sur les modèles anatomiques comme le Signature ou le Fusion, la courbure de la têtière libère naturellement la zone des oreilles — ce qui permet souvent de conserver un ajustement plus précis sans contraindre.",
+        body: "La têtière doit se positionner juste derrière les oreilles sans les écraser. Vous devez pouvoir glisser deux doigts à plat entre la têtière et la nuque du cheval. Si c'est trop serré, la pression sur les oreilles et la nuque peut perturber le cheval pendant le travail. Si c'est trop lâche, le filet descend et perd sa stabilité. Sur un modèle anatomique comme le Signature, la courbure de la têtière libère naturellement la zone des oreilles — ce qui permet souvent de conserver un ajustement plus précis sans contraindre.",
       },
       {
         heading: "La muserolle : position et pression",
-        body: "La muserolle doit se positionner environ deux travers de doigt au-dessus de la pointe du chanfrein. Trop haute, elle appuie sur l'os. Trop basse, elle interfère avec la respiration. La fermeture doit permettre de glisser un à deux doigts entre la muserolle et la tête du cheval. Une muserolle trop serrée bloque la mâchoire et crée des tensions qui remontent dans tout le corps. Sur les muserolles rembourrées (Signature, Fusion), la surface de contact est plus large — ce qui permet un réglage légèrement plus ferme sans créer de point de pression localisé.",
+        body: "La muserolle doit se positionner environ deux travers de doigt au-dessus de la pointe du chanfrein. Trop haute, elle appuie sur l'os. Trop basse, elle interfère avec la respiration. La fermeture doit permettre de glisser un à deux doigts entre la muserolle et la tête du cheval. Une muserolle trop serrée bloque la mâchoire et crée des tensions qui remontent dans tout le corps. Sur une muserolle rembourrée comme celle du Signature, la surface de contact est plus large — ce qui permet un réglage légèrement plus ferme sans créer de point de pression localisé.",
       },
       {
         heading: "Le frontal : sans tension latérale",
@@ -416,7 +418,7 @@ export const conseils: Article[] = [
   },
 ];
 
-export const blog: Article[] = [
+const allBlog: Article[] = [
   {
     slug: "naissance-elekka",
     title: "Elekka : une marque née sur le terrain",
@@ -458,14 +460,14 @@ export const blog: Article[] = [
   },
   {
     slug: "collection-2026",
-    title: "Collection 2026 : trois modèles, trois approches",
-    description: "Essentiel, Signature, Fusion — trois filets en cuir pleine fleur pour trois profils de cavaliers. Découvrez lequel correspond à votre cheval et à votre pratique.",
+    title: "Collection 2026 : deux modèles, deux approches",
+    description: "Essentiel et Signature — deux filets en cuir pleine fleur pour deux profils de cavaliers. Découvrez lequel correspond à votre cheval et à votre pratique.",
     date: "2026-03-20",
     readTime: "5 min",
     category: "Produits",
     keywords: [
       "filet Elekka collection 2026",
-      "bridon cuir Signature Fusion Essentiel",
+      "bridon cuir Signature Essentiel",
       "gamme filets équitation cuir",
       "filet anatomique Elekka",
       "bridon cuir pleine fleur prix",
@@ -474,7 +476,7 @@ export const blog: Article[] = [
     ],
     content: [
       {
-        body: "La collection Elekka 2026 se compose de trois modèles, chacun pensé pour répondre à une attente différente : la simplicité, le confort anatomique ou l'adaptabilité maximale. Chaque filet conserve la même exigence : un cuir sélectionné avec soin, une conception précise, des finitions propres et un prix cohérent avec le produit.",
+        body: "La collection Elekka 2026 se compose de deux filets, chacun pensé pour répondre à une attente différente : la simplicité ou le confort anatomique. Chaque filet conserve la même exigence : un cuir sélectionné avec soin, une conception précise, des finitions propres et un prix cohérent avec le produit.",
       },
       {
         heading: "Le Filet Essentiel — 99,99 €",
@@ -485,12 +487,8 @@ export const blog: Article[] = [
         body: "Le modèle pensé pour le confort et la précision. Le Signature a été développé pour les chevaux qui demandent plus d'attention au niveau de la nuque, du chanfrein et du contact. Sa têtière anatomique incurvée permet de mieux répartir les pressions, tandis que sa muserolle rembourrée apporte davantage de confort pendant le travail.",
       },
       {
-        heading: "Le Filet Anatomique Fusion — 175 €",
-        body: "Le modèle le plus complet de la collection. Le Fusion a été conçu pour les cavaliers qui veulent aller plus loin dans l'ajustement. Sa conception permet d'adapter le filet selon la morphologie du cheval et les préférences du cavalier. Plus modulable, plus travaillé, plus affirmé, il conserve l'essentiel : confort, stabilité et précision. C'est le modèle idéal pour ceux qui veulent un filet anatomique plus abouti, capable de s'adapter à différents chevaux et différentes utilisations.",
-      },
-      {
         heading: "Quel modèle choisir ?",
-        body: "Si vous recherchez un filet simple, élégant et efficace pour le travail quotidien, l'Essentiel est le choix le plus naturel. Si votre cheval est sensible au niveau de la nuque ou du chanfrein, ou si vous souhaitez privilégier le confort anatomique, le Signature est le modèle le plus adapté. Si vous cherchez un filet plus complet, plus modulable et capable de s'adapter à différentes morphologies, le Fusion est le choix le plus polyvalent. En cas d'hésitation, contactez-nous : nous vous aiderons à choisir le modèle le plus adapté à votre cheval.",
+        body: "Si vous recherchez un filet simple, élégant et efficace pour le travail quotidien, l'Essentiel est le choix le plus naturel. Si votre cheval est sensible au niveau de la nuque ou du chanfrein, ou si vous souhaitez privilégier le confort anatomique, le Signature est le modèle le plus adapté. En cas d'hésitation, contactez-nous : nous vous aiderons à choisir le modèle le plus adapté à votre cheval.",
       },
     ],
   },
@@ -567,6 +565,8 @@ export const blog: Article[] = [
   },
   {
     slug: "fusion-muserolle-triple-attache-expliquee",
+    // Masqué tant que le Fusion n'est pas commercialisé (retirer cette ligne à son retour)
+    hidden: true,
     title: "Le Fusion expliqué : comment fonctionne la muserolle à triple attache",
     description: "Épaisse, ovale, rectangulaire — trois formes en un seul bridon. On vous explique la logique de la muserolle à triple attache du Fusion et comment l'utiliser.",
     date: "2026-04-25",
@@ -767,7 +767,7 @@ export const blog: Article[] = [
     content: [
       { body: "Le cross est une épreuve exigeante. Le cheval est sollicité sur la durée, sous des efforts intenses, sur un terrain varié. Le choix du bridon n'est pas anodin : il doit être sûr, confortable, et favoriser la concentration du cheval sur les obstacles." },
       { heading: "Anatomique ou classique ?", body: "Pour le cross, un bridon anatomique présente un avantage réel : la têtière incurvée décharge la nuque pendant les phases d'effort intense. Sur les chevaux qui se crispent en parcours ou résistent à la mise en contact, la différence est souvent visible dès les premiers obstacles. Un bridon classique bien ajusté reste néanmoins adapté à la grande majorité des chevaux." },
-      { heading: "La muserolle au cross", body: "La muserolle française est autorisée dans la quasi-totalité des épreuves de cross. Une muserolle rembourrée (comme celle du Signature ou du Fusion) offre un confort supplémentaire sans modifier le comportement du filet. Vérifiez toujours les règlements spécifiques de votre épreuve." },
+      { heading: "La muserolle au cross", body: "La muserolle française est autorisée dans la quasi-totalité des épreuves de cross. Une muserolle rembourrée (comme celle du Signature) offre un confort supplémentaire sans modifier le comportement du filet. Vérifiez toujours les règlements spécifiques de votre épreuve." },
       { heading: "Sécurité et réglementation", body: "Pour les épreuves officielles (FFE, FEI), le bridon doit être en cuir ou synthétique, sans pièce métallique apparente sur le chanfrein. Les muserolles padded sont généralement autorisées. Vérifiez systématiquement la liste des équipements autorisés avant chaque compétition." },
     ],
   },
@@ -804,3 +804,6 @@ export const blog: Article[] = [
     ],
   },
 ];
+
+/** Articles publiés (les articles masqués n'apparaissent nulle part : listes, pages, sitemap) */
+export const blog: Article[] = allBlog.filter((a) => !a.hidden);

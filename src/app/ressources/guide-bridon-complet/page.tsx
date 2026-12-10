@@ -47,7 +47,6 @@ const SECTIONS = [
     articles: [
       { title: "Bridon Essentiel — le classique à prix juste", href: "/boutique/essentiel", desc: "Cuir pleine fleur, muserolle française, quincaillerie inox. À partir de 99,99 €." },
       { title: "Bridon Signature — confort anatomique", href: "/boutique/signature", desc: "Têtière incurvée, muserolle rembourrée. Le plus vendu de la gamme." },
-      { title: "Bridon Fusion — trois configurations, un seul filet", href: "/boutique/fusion", desc: "Muserolle à triple attache, frontal élargi. Polyvalent et anatomique." },
     ],
   },
 ];
@@ -55,7 +54,7 @@ const SECTIONS = [
 const FAQ = [
   { q: "Quelle est la différence entre un bridon Full et Cob ?", a: "La taille Full convient aux chevaux de grande taille (à partir de 1,65 m au garrot). La taille Cob est adaptée aux poneys D, chevaux compacts ou à tête plus fine. En cas de doute, choisissez le Full." },
   { q: "Peut-on utiliser un bridon anatomique pour le cross ou le saut ?", a: "Oui. Un bridon anatomique est adapté à toutes les disciplines. La têtière incurvée libère la nuque et favorise la décontraction — un avantage dans toutes les phases d'effort." },
-  { q: "Quelle muserolle convient à un cheval sensible ?", a: "Une muserolle rembourrée (comme celle du Signature ou du Fusion) réduit les points de pression sur le chanfrein. La muserolle française du modèle Essentiel convient aux chevaux qui n'ont pas de sensibilité particulière." },
+  { q: "Quelle muserolle convient à un cheval sensible ?", a: "Une muserolle rembourrée (comme celle du Signature) réduit les points de pression sur le chanfrein. La muserolle française du modèle Essentiel convient aux chevaux qui n'ont pas de sensibilité particulière." },
   { q: "Combien de temps faut-il pour assouplir un nouveau bridon en cuir ?", a: "Un cuir pleine fleur s'assouplit progressivement à l'usage. Après 3 à 5 séances, il prend la forme de la tête du cheval. Un premier nourrissage avant utilisation accélère ce processus." },
 ];
 
