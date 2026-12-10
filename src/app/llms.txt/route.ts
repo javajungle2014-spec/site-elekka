@@ -17,7 +17,10 @@ export function GET() {
     "Livraison offerte en France métropolitaine. Retours sous 14 jours. Paiement par carte bancaire ou PayPal. Contact : contact@elekka-equestrian.fr.",
     "",
     "## Produits",
-    ...visible.map((p) => `- [${p.name}](${SITE_URL}/boutique/${p.slug}) : ${formatPrice(p.priceEUR)}. ${p.description} Coloris : ${p.colours.map((c) => c.label).join(", ")}.`),
+    ...visible.map((p) => {
+      const offre = p.highlights.find((h) => /rênes/i.test(h) && /offertes/i.test(h));
+      return `- [${p.name}](${SITE_URL}/boutique/${p.slug}) : ${formatPrice(p.priceEUR)}${offre ? ` (${offre.toLowerCase()})` : ""}. ${p.description} Coloris : ${p.colours.map((c) => c.label).join(", ")}.`;
+    }),
     "",
     "## Pièces détachées",
     ...PIECES.map((pc) => `- [${pc.name}](${SITE_URL}/boutique/${pc.slug}) : ${pc.models.map((m) => `${m.label} ${formatPrice(m.priceEUR ?? pc.priceEUR)}`).join(", ")}. ${pc.description}`),
