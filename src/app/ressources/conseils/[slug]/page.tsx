@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { conseils } from "@/lib/ressources";
 import { articleSchema } from "@/lib/structured-data";
+import { relatedFor } from "@/lib/article-links";
+import { RelatedLinks } from "@/components/ressources/related-links";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -77,6 +79,8 @@ export default async function ConseilArticlePage({ params }: { params: Promise<{
           </div>
         ))}
       </div>
+
+      <RelatedLinks title="À lire aussi" items={relatedFor(article.slug)} className="border-t border-line pt-8" />
 
       <div className="border-t border-line pt-8 flex items-center justify-between">
         <Link href={article.ctaProduct?.href ?? "/boutique"} className="press inline-flex items-center gap-2 bg-ink text-on-ink px-5 py-3 text-sm font-medium hover:bg-ink-soft transition-colors">

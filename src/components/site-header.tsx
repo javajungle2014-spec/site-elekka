@@ -39,7 +39,9 @@ function activeNavIndex(pathname: string) {
 }
 
 const ressourcesLinks = [
+  { href: "/ressources/guide-bridon-complet", label: "Guide du bridon" },
   { href: "/ressources/conseils/mesurer-tete-cheval-taille-filet", label: "Guide des tailles" },
+  { href: "/ressources/elekka-vs-grandes-marques", label: "Elekka vs grandes marques" },
   { href: "/a-propos", label: "Notre histoire" },
   { href: "/ressources/faq", label: "FAQ" },
   { href: "/ressources/conseils", label: "Conseils" },

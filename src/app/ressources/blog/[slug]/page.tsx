@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { blog } from "@/lib/ressources";
 import { articleSchema } from "@/lib/structured-data";
+import { relatedFor } from "@/lib/article-links";
+import { RelatedLinks } from "@/components/ressources/related-links";
 
 export async function generateStaticParams() {
   return blog.map((a) => ({ slug: a.slug }));
@@ -69,9 +71,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         ))}
       </div>
 
+      <RelatedLinks title="À lire aussi" items={relatedFor(article.slug)} className="border-t border-line pt-8" />
+
       <div className="border-t border-line pt-8 flex items-center justify-between">
-        <Link href="/boutique" className="press inline-flex items-center gap-2 bg-ink text-on-ink px-5 py-3 text-sm font-medium hover:bg-ink-soft transition-colors">
-          Découvrir nos filets
+        <Link href={article.ctaProduct?.href ?? "/boutique"} className="press inline-flex items-center gap-2 bg-ink text-on-ink px-5 py-3 text-sm font-medium hover:bg-ink-soft transition-colors">
+          {article.ctaProduct?.label ?? "Découvrir nos filets"}
         </Link>
         <Link href="/ressources/blog" className="press text-sm text-muted hover:text-ink underline underline-offset-4 transition-colors">
           Autres articles

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { links } from "@/lib/article-links";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ressources/guide-bridon-complet" },
@@ -23,24 +24,19 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     heading: "Choisir son bridon",
-    articles: [
-      { title: "Comment choisir son filet de bridon : guide complet", href: "/ressources/conseils/choisir-filet-bridon", desc: "Cuir ou synthétique, Full ou Cob, classique ou anatomique — tous les critères expliqués." },
-      { title: "Bridon classique ou anatomique : quelle différence ?", href: "/ressources/conseils/bridon-classique-vs-anatomique", desc: "Têtières, muserolles, frontaux — comment les deux familles se distinguent et pour quel cheval." },
-      { title: "Filet anatomique : bienfaits pour votre cheval", href: "/ressources/conseils/filet-anatomique-bienfaits", desc: "Pourquoi un bridon anatomique peut changer la communication avec votre cheval." },
-    ],
+    articles: links(["choisir-filet-bridon", "debuter-bridon-filet-cheval", "filet-anatomique-bienfaits", "elekka-vs-grandes-marques"]),
   },
   {
     heading: "Ajustement et tailles",
-    articles: [
-      { title: "Comment mesurer la tête de son cheval pour choisir la taille de son filet", href: "/ressources/conseils/mesurer-tete-cheval-taille-filet", desc: "Guide pratique pour choisir entre Full et Cob selon la morphologie." },
-      { title: "Bridon compétition : comment bien le régler ?", href: "/ressources/conseils/bridon-competition-reglage", desc: "Réglages précis pour un filet qui ne gêne pas et transmet fidèlement les aides." },
-    ],
+    articles: links(["mesurer-tete-cheval-taille-filet", "ajuster-filet-bridon-cheval", "muserolle-francaise-cheval", "bridon-competition-cheval", "bridon-cross-cheval"]),
   },
   {
     heading: "Entretien du cuir",
-    articles: [
-      { title: "Entretien du cuir : les gestes essentiels", href: "/ressources/conseils/entretien-cuir-equestre", desc: "Nettoyage, nourrissage, séchage — les bons gestes pour un cuir qui dure." },
-    ],
+    articles: links(["entretien-cuir-equestre", "entretenir-filet-hiver", "patine-cuir-filet-elekka", "cuir-pleine-fleur-difference"]),
+  },
+  {
+    heading: "Rênes et licols",
+    articles: links(["choisir-renes-equitation", "licol-cuir-vs-synthetique"]),
   },
   {
     heading: "Nos modèles Elekka",
@@ -122,7 +118,7 @@ export default function GuideBridonComplet() {
         {/* CTA */}
         <div className="mt-16 border border-line p-8 text-center space-y-4">
           <p className="display text-2xl">Prêt à choisir votre bridon ?</p>
-          <p className="text-sm text-muted">Trois modèles, à partir de 99 €. Livraison offerte, rênes offertes.</p>
+          <p className="text-sm text-muted">Deux filets, à partir de 99,99 €. Livraison offerte, rênes offertes.</p>
           <Link href="/boutique" className="press inline-flex items-center gap-2 bg-ink text-on-ink px-6 py-3 text-sm font-medium hover:bg-ink-soft transition-colors">
             Voir la gamme Elekka <ArrowRight size={14} />
           </Link>

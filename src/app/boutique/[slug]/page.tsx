@@ -6,6 +6,8 @@ import { RenesProductDetail } from "@/components/boutique/renes-product-detail";
 import { LicolProductDetail } from "@/components/boutique/licol-product-detail";
 import { EnrenementProductDetail } from "@/components/boutique/enrenement-product-detail";
 import { productSchema, breadcrumbSchema, faqSchema } from "@/lib/structured-data";
+import { guidesForProduct } from "@/lib/article-links";
+import { ProductGuides } from "@/components/ressources/related-links";
 import { productFaq } from "@/lib/product-faq";
 import { getProductRating } from "@/lib/product-ratings";
 import { loadStock, availabilityFor } from "@/lib/openai-feed";
@@ -76,9 +78,11 @@ export default async function ProductPage({
     </>
   );
 
-  if (product.category === "Rênes")        return <>{schema}<RenesProductDetail product={product} initialColour={validColour as import("@/lib/products").ColourKey | undefined} /></>;
-  if (product.category === "Licols")      return <>{schema}<LicolProductDetail product={product} /></>;
-  if (product.category === "Enrênements") return <>{schema}<EnrenementProductDetail product={product} /></>;
+  const guides = <ProductGuides items={guidesForProduct(product.slug)} />;
 
-  return <>{schema}<ProductDetailClient product={product} rating={rating} initialColour={validColour} initialSize={validSize} /></>;
+  if (product.category === "Rênes")        return <>{schema}<RenesProductDetail product={product} initialColour={validColour as import("@/lib/products").ColourKey | undefined} />{guides}</>;
+  if (product.category === "Licols")      return <>{schema}<LicolProductDetail product={product} />{guides}</>;
+  if (product.category === "Enrênements") return <>{schema}<EnrenementProductDetail product={product} />{guides}</>;
+
+  return <>{schema}<ProductDetailClient product={product} rating={rating} initialColour={validColour} initialSize={validSize} />{guides}</>;
 }

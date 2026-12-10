@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, X } from "@phosphor-icons/react/dist/ssr";
+import { links } from "@/lib/article-links";
+import { RelatedLinks } from "@/components/ressources/related-links";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ressources/elekka-vs-grandes-marques" },
@@ -125,6 +127,12 @@ export default function ElekkaVsGrandesMarques() {
             Pour un cavalier qui reconnaît la qualité, qui pratique régulièrement et qui préfère investir dans l'équipement de son cheval plutôt que dans un nom : Elekka est une alternative sérieuse.
           </p>
         </div>
+
+        <RelatedLinks
+          title="Pour aller plus loin"
+          className="mt-12"
+          items={links(["elekka-grandes-marques-difference", "cuir-pleine-fleur-difference", "filet-anatomique-bienfaits", "guide-bridon-complet"])}
+        />
 
         {/* CTA */}
         <div className="mt-12 flex flex-wrap gap-4">

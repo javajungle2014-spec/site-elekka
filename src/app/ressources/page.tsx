@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Question, BookOpen, Newspaper, User } from "@phosphor-icons/react/dist/ssr";
 import { conseils, blog } from "@/lib/ressources";
+import { GUIDE_BRIDON, COMPARATIF } from "@/lib/article-links";
+import { RelatedLinks } from "@/components/ressources/related-links";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/ressources" },
@@ -69,6 +71,9 @@ export default function RessourcesPage() {
           </Link>
         ))}
       </div>
+
+      {/* Guides d'achat */}
+      <RelatedLinks title="Guides d'achat" items={[GUIDE_BRIDON, COMPARATIF]} />
 
       {/* Articles récents */}
       <div>

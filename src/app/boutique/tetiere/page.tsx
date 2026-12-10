@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { guidesForProduct } from "@/lib/article-links";
+import { ProductGuides } from "@/components/ressources/related-links";
 import { PieceDetail } from "@/components/boutique/piece-detail";
 import { TETIERE } from "@/lib/pieces";
 
@@ -11,6 +13,9 @@ export const metadata: Metadata = {
 export default async function TetierePage({ searchParams }: { searchParams: Promise<{ modele?: string; couleur?: string; taille?: string }> }) {
   const initial = await searchParams;
   return (
-    <PieceDetail piece={TETIERE} initial={initial} />
+    <>
+      <PieceDetail piece={TETIERE} initial={initial} />
+      <ProductGuides items={guidesForProduct("tetiere")} />
+    </>
   );
 }
