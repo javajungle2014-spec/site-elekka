@@ -628,7 +628,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Comment se forme la patine",
-        body: "La patine est le résultat de plusieurs processus qui se produisent simultanément. Le cuir absorbe les corps gras naturels du cheval (sébum, transpiration), les produits d'entretien (baume, huile) et s'adapte aux zones de friction répétées. La surface, initialement lisse et uniforme, développe des nuances, des reflets et une profondeur que le cuir neuf n'a pas. C'est visible surtout sur les coloris Havana Brown et Dark Brown, qui développent des reflets caramel à noisette très caractéristiques.",
+        body: "La patine est le résultat de plusieurs processus qui se produisent simultanément. Le cuir absorbe les corps gras naturels du cheval (sébum, transpiration), les produits d'entretien (baume, huile) et s'adapte aux zones de friction répétées. La surface, initialement lisse et uniforme, développe des nuances, des reflets et une profondeur que le cuir neuf n'a pas. C'est visible surtout sur le coloris Havana Brown, qui développe des reflets caramel à noisette très caractéristiques.",
       },
       {
         heading: "Ce que la patine révèle sur la qualité du cuir",
@@ -702,7 +702,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Ce que nous partageons avec elles",
-        body: "La matière première d'abord : le cuir pleine fleur. C'est la même couche de peau, la même densité, la même qualité de base que ce qu'utilisent les meilleures maisons. Les procédés de coupe, de couture et de finition suivent les mêmes exigences. La quincaillerie inox est sélectionnée pour la même durabilité. Quand vous posez un Elekka à côté d'un bridon haut de gamme, la différence n'est pas dans le cuir.",
+        body: "La matière première d'abord : le cuir pleine fleur. C'est la même couche de peau, la même densité, la même qualité de base que ce qu'utilisent les meilleures maisons. Les procédés de coupe, de couture et de finition suivent les mêmes exigences. La bouclerie est sélectionnée pour la même durabilité. Quand vous posez un Elekka à côté d'un bridon haut de gamme, la différence n'est pas dans le cuir.",
       },
       {
         heading: "Ce qui justifie le prix des grandes marques",
@@ -747,7 +747,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "La muserolle rembourrée : trouver la bonne épaisseur",
-        body: "Trop fine, le rembourrage ne change rien. Trop épais, il crée une forme bizarre sur le visage du cheval et modifie le comportement du filet. Nous avons testé des épaisseurs de 1,5 cm à 4 cm avant de nous arrêter sur 2,5 à 3 cm — celle qui répartit la pression sans déformer la ligne du filet. La fermeture côté gauche est venue après : c'est simplement plus logique mécaniquement, et ça évite la surépaisseur sous le montant.",
+        body: "Trop fine, le rembourrage ne change rien. Trop épais, il crée une forme bizarre sur le visage du cheval et modifie le comportement du filet. Nous avons testé des épaisseurs de 1,5 cm à 4 cm avant de nous arrêter sur 2,5 à 3 cm — celle qui répartit la pression sans déformer la ligne du filet.",
       },
       {
         heading: "Ce que j'aurais voulu savoir avant",
