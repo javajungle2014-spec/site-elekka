@@ -48,7 +48,7 @@ const CRITERIA = [
     criterion: "Prix inférieur à 200 €",
     elekka: true,
     grandes: false,
-    note: "Elekka à partir de 99 €. Les grandes marques : 350 – 600 €.",
+    note: "Essentiel à 99,99 €, Signature à 175 €, rênes offertes avec chaque filet.",
   },
   {
     criterion: "Retours 14 jours",

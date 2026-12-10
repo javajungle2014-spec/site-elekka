@@ -37,6 +37,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     description: article.description,
     slug: article.slug,
     date: article.date,
+    updated: article.updated,
     category: article.category,
     section: "blog",
   });

@@ -46,6 +46,7 @@ export default async function ConseilArticlePage({ params }: { params: Promise<{
     description: article.description,
     slug: article.slug,
     date: article.date,
+    updated: article.updated,
     category: article.category,
   });
 

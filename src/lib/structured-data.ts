@@ -204,16 +204,20 @@ export function articleSchema(article: {
   description: string;
   slug: string;
   date: string;
+  updated?: string;
   category: string;
   section?: "conseils" | "blog";
 }) {
+  const url = `${BASE}/ressources/${article.section ?? "conseils"}/${article.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
     description: article.description,
-    url: `${BASE}/ressources/${article.section ?? "conseils"}/${article.slug}`,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: article.date,
+    dateModified: article.updated ?? article.date,
     author: {
       "@type": "Person",
       name: "Lucas Mourier",

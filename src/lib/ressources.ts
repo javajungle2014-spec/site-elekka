@@ -10,6 +10,8 @@ export type Article = {
   ctaProduct?: { href: string; label: string };
   /** Article conservé mais non publié (ex. produit retiré de la vente) */
   hidden?: boolean;
+  /** Date de la dernière modification réelle du contenu (lastmod du sitemap, dateModified) */
+  updated?: string;
 };
 
 export const conseils: Article[] = [
@@ -18,6 +20,7 @@ export const conseils: Article[] = [
     title: "Comment choisir son filet de bridon : guide complet",
     description: "Cuir ou synthétique, Full ou Cob, classique ou anatomique — tout ce qu'il faut savoir pour choisir le bon filet de bridon pour votre cheval, quelle que soit votre discipline.",
     date: "2026-04-01",
+    updated: "2026-12-10",
     readTime: "5 min",
     category: "Conseils",
     keywords: [
@@ -41,7 +44,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Full ou Cob : quelle taille choisir ?",
-        body: "Choisissez la taille selon la morphologie de votre cheval. La taille Full convient généralement aux chevaux de taille standard à grande. La taille Cob est recommandée pour les poneys D, petits chevaux ou chevaux à tête plus fine. En cas d'hésitation, la taille Full reste le choix le plus courant.",
+        body: "La taille dépend de la morphologie de la tête de votre cheval : Full pour la plupart des chevaux de selle, Cob pour les poneys D, les petits chevaux et les têtes fines. Pour trancher sans risque, notre guide « Full ou Cob : comment mesurer la tête de son cheval » détaille les trois mesures à prendre avec un simple mètre souple.",
       },
       {
         heading: "Filet classique ou anatomique ?",
@@ -54,6 +57,7 @@ export const conseils: Article[] = [
     title: "Entretien du cuir : les gestes essentiels",
     description: "Comment nettoyer, nourrir et conserver votre filet en cuir pour qu'il dure des années. Savon glycériné, graisse nourrissante, séchage — les bons gestes pas à pas.",
     date: "2026-04-05",
+    updated: "2026-05-07",
     readTime: "4 min",
     category: "Conseils",
     keywords: [
@@ -100,6 +104,7 @@ export const conseils: Article[] = [
     title: "Filet anatomique : pourquoi le confort change tout",
     description: "Têtière incurvée, muserolle rembourrée, nuque soulagée — pourquoi le filet anatomique change vraiment quelque chose pour votre cheval et comment choisir le bon modèle.",
     date: "2026-04-10",
+    updated: "2026-06-08",
     readTime: "6 min",
     category: "Conseils",
     keywords: [
@@ -145,6 +150,7 @@ export const conseils: Article[] = [
     title: "Parrainez un ami et gagnez tous les deux",
     description: "Partagez votre lien Elekka, votre ami reçoit -20% sur sa première commande, vous gagnez -30€ sur votre prochain filet. Simple, automatique, sans limite.",
     date: "2026-04-20",
+    updated: "2026-05-07",
     readTime: "2 min",
     category: "Bons plans",
     keywords: [
@@ -178,6 +184,7 @@ export const conseils: Article[] = [
     title: "Full ou Cob : comment mesurer la tête de son cheval",
     description: "Guide pratique pour mesurer le tour de tête de son cheval avec un mètre souple et choisir sans erreur entre les tailles Full et Cob pour son filet de bridon.",
     date: "2026-04-15",
+    updated: "2026-06-08",
     readTime: "3 min",
     category: "Conseils",
     keywords: [
@@ -217,6 +224,7 @@ export const conseils: Article[] = [
     title: "Comment bien ajuster son filet sur le cheval : guide pas à pas",
     description: "Un filet mal ajusté crée des tensions et nuit au contact. Voici comment vérifier et corriger le réglage de chaque pièce de votre bridon, étape par étape.",
     date: "2026-05-01",
+    updated: "2026-12-10",
     readTime: "6 min",
     category: "Conseils",
     keywords: [
@@ -259,6 +267,7 @@ export const conseils: Article[] = [
     title: "Entretenir son filet en cuir l'hiver : les précautions essentielles",
     description: "Le froid, l'humidité et les changements de température fragilisent le cuir. Voici comment adapter son entretien en hiver pour protéger son filet et le garder souple.",
     date: "2026-05-03",
+    updated: "2026-05-13",
     readTime: "4 min",
     category: "Conseils",
     keywords: [
@@ -300,6 +309,7 @@ export const conseils: Article[] = [
     title: "Comment choisir ses rênes d'équitation : cuir, grip, longueur",
     description: "Rênes en cuir lisse, grip caoutchouc, tissu ou synthétique : quelles différences concrètes ? Comment choisir ses rênes selon sa discipline et son niveau.",
     date: "2026-05-05",
+    updated: "2026-06-08",
     readTime: "5 min",
     category: "Conseils",
     keywords: [
@@ -339,6 +349,7 @@ export const conseils: Article[] = [
     title: "Licol en cuir ou synthétique : lequel choisir pour son cheval ?",
     description: "Confort, durabilité, entretien, prix — comparaison honnête entre licol en cuir et licol synthétique pour vous aider à choisir le bon équipement au quotidien.",
     date: "2026-05-07",
+    updated: "2026-06-08",
     readTime: "4 min",
     category: "Conseils",
     keywords: [
@@ -378,6 +389,7 @@ export const conseils: Article[] = [
     title: "Bridon pour débutants : tout ce qu'il faut savoir avant d'acheter",
     description: "Vous montez pour la première fois ou cherchez votre premier bridon ? Ce guide complet vous explique les bases, les erreurs à éviter et comment choisir sereinement.",
     date: "2026-05-09",
+    updated: "2026-06-08",
     readTime: "7 min",
     category: "Conseils",
     keywords: [
@@ -424,6 +436,7 @@ const allBlog: Article[] = [
     title: "Elekka : une marque née sur le terrain",
     description: "Elekka est née d'un constat simple : un bon filet ne devrait pas forcément coûter aussi cher. L'histoire d'une marque équestre construite par des cavaliers, pour des cavaliers.",
     date: "2026-03-15",
+    updated: "2026-05-28",
     readTime: "4 min",
     category: "La marque",
     keywords: [
@@ -463,6 +476,7 @@ const allBlog: Article[] = [
     title: "Collection 2026 : deux modèles, deux approches",
     description: "Essentiel et Signature — deux filets en cuir pleine fleur pour deux profils de cavaliers. Découvrez lequel correspond à votre cheval et à votre pratique.",
     date: "2026-03-20",
+    updated: "2026-12-10",
     readTime: "5 min",
     category: "Produits",
     keywords: [
@@ -497,6 +511,7 @@ const allBlog: Article[] = [
     title: "Parrainez vos amis — et gagnez -30€ sur votre prochain filet",
     description: "Elekka lance son programme de parrainage. Partagez votre lien personnel, votre ami profite de -20% sur sa première commande, vous recevez -30€. Automatique, sans limite.",
     date: "2026-04-18",
+    updated: "2026-05-07",
     readTime: "2 min",
     category: "Nouveauté",
     keywords: [
@@ -530,6 +545,7 @@ const allBlog: Article[] = [
     title: "Pourquoi le cuir pleine fleur fait la différence",
     description: "Cuir pleine fleur vs cuir corrigé : ce que ça change concrètement pour votre filet, pour votre cheval, et pour la durée de vie de votre équipement équestre.",
     date: "2026-04-02",
+    updated: "2026-05-07",
     readTime: "4 min",
     category: "Matières",
     keywords: [
@@ -570,6 +586,7 @@ const allBlog: Article[] = [
     title: "Le Fusion expliqué : comment fonctionne la muserolle à triple attache",
     description: "Épaisse, ovale, rectangulaire — trois formes en un seul bridon. On vous explique la logique de la muserolle à triple attache du Fusion et comment l'utiliser.",
     date: "2026-04-25",
+    updated: "2026-06-08",
     readTime: "5 min",
     category: "Produits",
     keywords: [
@@ -612,6 +629,7 @@ const allBlog: Article[] = [
     title: "La patine du cuir : comment votre filet Elekka va évoluer dans le temps",
     description: "Un filet en cuir pleine fleur ne vieillit pas — il se bonifie. Voici comment se forme la patine, ce qu'elle révèle et pourquoi elle est le signe d'un cuir de qualité.",
     date: "2026-04-28",
+    updated: "2026-12-10",
     readTime: "4 min",
     category: "Matières",
     keywords: [
@@ -649,6 +667,7 @@ const allBlog: Article[] = [
     title: "Le bien-être du cheval guide toutes nos décisions",
     description: "Chez Elekka, chaque choix de conception — forme de la têtière, épaisseur du rembourrage, largeur du browband — part d'une même question : est-ce que ça respecte le cheval ?",
     date: "2026-04-30",
+    updated: "2026-05-13",
     readTime: "4 min",
     category: "La marque",
     keywords: [
@@ -686,6 +705,7 @@ const allBlog: Article[] = [
     title: "Elekka face aux grandes marques : ce qui nous rapproche, ce qui nous distingue",
     description: "Antares, CWD, Pessoa — des marques reconnues, des prix élevés. Elekka offre la même qualité de cuir et la même conception rigoureuse. Ce qui diffère, c'est le reste.",
     date: "2026-05-02",
+    updated: "2026-12-10",
     readTime: "5 min",
     category: "La marque",
     keywords: [
@@ -723,6 +743,7 @@ const allBlog: Article[] = [
     title: "Concevoir un filet de A à Z : ce que j'ai appris en créant le Signature",
     description: "Lucas, fondateur d'Elekka, raconte le processus de création du Signature — les essais, les erreurs, ce que les chevaux ont appris à ses concepteurs.",
     date: "2026-05-04",
+    updated: "2026-12-10",
     readTime: "6 min",
     category: "La marque",
     keywords: [
@@ -760,6 +781,7 @@ const allBlog: Article[] = [
     title: "Bridon pour le cross : ce qu'il faut vraiment savoir",
     description: "Quel bridon choisir pour le cross ? Anatomique ou classique, muserolle, sécurité et réglementation — tout ce qu'il faut savoir avant de partir en parcours.",
     date: "2026-05-12",
+    updated: "2026-12-10",
     readTime: "5 min",
     category: "Conseils",
     keywords: ["bridon cross", "filet cross cheval", "bridon cross country", "filet anatomique cross", "bridon compétition cross"],
@@ -776,6 +798,7 @@ const allBlog: Article[] = [
     title: "Bridon de compétition : comment bien choisir et régler son filet",
     description: "Guide complet pour choisir un bridon de compétition : réglementation, réglages précis, matière, confort du cheval. Dressage, CSO, complet.",
     date: "2026-05-20",
+    updated: "2026-06-10",
     readTime: "6 min",
     category: "Conseils",
     keywords: ["bridon compétition", "filet compétition cheval", "bridon dressage compétition", "filet CSO", "réglementation bridon équitation"],
@@ -792,6 +815,7 @@ const allBlog: Article[] = [
     title: "La muserolle française : tout savoir sur ce classique de l'équitation",
     description: "Qu'est-ce qu'une muserolle française ? Comment elle fonctionne, comment l'ajuster, dans quelles disciplines l'utiliser. Guide complet avec comparatif des muserolles.",
     date: "2026-05-28",
+    updated: "2026-06-10",
     readTime: "5 min",
     category: "Conseils",
     keywords: ["muserolle française", "muserolle cheval", "type muserolle équitation", "muserolle anatomique", "régler muserolle bridon"],
