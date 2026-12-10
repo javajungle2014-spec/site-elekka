@@ -75,7 +75,8 @@ export type FeedItem = {
   store_country: string;
   group_id: string;
   listing_has_variations: boolean;
-  variant_dict: Record<string, string>;
+  /** Uniquement pour les variantes (listing_has_variations = true) ; absent sinon */
+  variant_dict?: Record<string, string>;
   offer_id: string;
   product_category: string;
   material: string;
@@ -213,7 +214,7 @@ function productItems(p: Product, stock: StockMap | null): FeedItem[] {
         store_country: FEED_MARKET.storeCountry,
         group_id: group,
         listing_has_variations: multi,
-        variant_dict: multi ? { color: c.label, ...(size ? { size } : {}) } : {},
+        ...(multi ? { variant_dict: { color: c.label, ...(size ? { size } : {}) } } : {}),
         offer_id: `offer-${item_id}`,
         product_category: CATEGORY[p.category] ?? CATEGORY.Bridons,
         material: MATERIAL,
@@ -267,7 +268,7 @@ function pieceItems(stock: StockMap | null): FeedItem[] {
             store_country: FEED_MARKET.storeCountry,
             group_id: group,
             listing_has_variations: multi,
-            variant_dict: multi ? { color: c.label, size } : {},
+            ...(multi ? { variant_dict: { color: c.label, size } } : {}),
             offer_id: `offer-${item_id}`,
             product_category: CATEGORY.Pieces,
             material: MATERIAL,

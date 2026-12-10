@@ -6,7 +6,7 @@
 import { existsSync, statSync } from "fs";
 import { join } from "path";
 import { gunzipSync, gzipSync } from "zlib";
-import { parquetReadObjects } from "hyparquet";
+import { parquetReadObjects, parquetMetadata } from "hyparquet";
 import { buildFeed, toCsv, toJsonl, validateFeed, FEED_COLUMNS, TAXONOMY, TAXONOMY_ID_BY_PATH, type FeedItem } from "../src/lib/openai-feed";
 import { toParquet } from "../src/lib/openai-feed-parquet";
 import { getServerPrice } from "../src/lib/prices";
@@ -74,15 +74,33 @@ async function main() {
   check(p0.item_id === i0.item_id && p0.price === i0.price, "Parquet : contenu différent du JSONL");
   check(Array.isArray(p0.target_countries) && (p0.target_countries as string[])[0] === "FR", "Parquet : target_countries n'est pas une liste");
   check(p0.is_eligible_search === true && p0.is_eligible_checkout === false, "Parquet : booléens incorrects");
-  // Parquet = JSONL, champ par champ et ligne par ligne (tableaux et objets en types natifs)
+  // Parquet = JSONL, champ par champ et ligne par ligne
   parquetRows.forEach((row, n) => {
     const it = items[n] as Record<string, unknown>;
     for (const k of FEED_COLUMNS) {
-      const want = it[k] ?? null, got = row[k] ?? null;
-      check(JSON.stringify(got) === JSON.stringify(want), `Parquet ≠ JSONL : ${it.item_id} / ${k}`);
+      let got = row[k] ?? null;
+      if (k === "variant_dict" && typeof got === "string") got = JSON.parse(got);
+      check(JSON.stringify(got) === JSON.stringify(it[k] ?? null), `Parquet ≠ JSONL : ${it.item_id} / ${k}`);
     }
-    check(Array.isArray(row.additional_image_urls) && typeof row.variant_dict === "object" && !Array.isArray(row.variant_dict), `Parquet : ${it.item_id} tableaux/objets non natifs`);
+    check(Array.isArray(row.additional_image_urls) && Array.isArray(row.target_countries), `Parquet : ${it.item_id} listes non natives`);
   });
+
+  // Régression du 10/12/2026 (« Valeur non valide pour variant_dict ») : variant_dict doit rester
+  // un texte JSON (BYTE_ARRAY + JSON) — jamais un MAP/STRUCT natif — et ne jamais être doublement encodé.
+  {
+    const buf = toParquet(items);
+    const vd = parquetMetadata(buf).schema.filter((e) => e.name === "variant_dict");
+    check(vd.length === 1 && vd[0].type === "BYTE_ARRAY" && vd[0].converted_type === "JSON" && !vd[0].num_children, "Parquet : variant_dict n'est plus encodé en texte JSON (régression du 10/12)");
+    const raw = (await parquetReadObjects({ file: buf, columns: ["variant_dict"], utf8: true })) as { variant_dict: unknown }[];
+    raw.forEach((r, n) => {
+      const v = r.variant_dict;
+      if (items[n].listing_has_variations) {
+        const obj = typeof v === "string" ? JSON.parse(v) : v;
+        check(obj && typeof obj === "object" && !Array.isArray(obj), `Parquet : ${items[n].item_id} variant_dict n'est pas un objet`);
+        check(typeof obj !== "string", `Parquet : ${items[n].item_id} variant_dict doublement encodé`);
+      } else check(v === null || v === undefined, `Parquet : ${items[n].item_id} variant_dict présent sans variante`);
+    });
+  }
 
   // 11. Chaque copie JPEG du flux correspond à une photo du site, en mêmes dimensions
   for (const url of new Set(items.flatMap((i) => [i.image_url, ...i.additional_image_urls]))) {
