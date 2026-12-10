@@ -9,7 +9,7 @@ import { type Product, formatPrice, products } from "@/lib/products";
 import { useCart } from "@/lib/cart-store";
 import { useFavorites } from "@/lib/favorites-store";
 import { AuthModal } from "@/components/auth-modal";
-import { productDescriptions, sharedTabs } from "@/lib/product-tabs";
+import { productDescriptions, sharedTabs, compositionFor } from "@/lib/product-tabs";
 import { faqProductCategories, type FaqItem } from "@/lib/faq";
 import { PerksMarquee } from "@/components/perks-marquee";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -184,7 +184,7 @@ function Notice({ slug }: { slug: string }) {
   const [active, setActive] = useState<number | null>(null);
   const tabs = [
     { label: "Description", content: productDescriptions[slug] ?? "" },
-    { label: "Composition",  content: sharedTabs.composition },
+    { label: "Composition",  content: compositionFor(slug) },
     { label: "Entretien",    content: sharedTabs.entretien },
     { label: "Taille",       content: sharedTabs.taille },
   ];

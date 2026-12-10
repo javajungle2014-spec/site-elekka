@@ -31,7 +31,7 @@ const specs = [
   ["Cuir",      "Pleine fleur"],
   ["Têtière",   "Anatomique"],
   ["Bouclerie", "Inox poli"],
-  ["Tailles",   "Cob, Full"],
+  ["Taille",    "Full"],
   ["Livraison", "5 à 7 jours ouvrés"],
   ["Retours",   "14 jours"],
 ];
@@ -65,11 +65,11 @@ const benefits = [
     ],
   },
   {
-    title: "Tailles disponibles",
-    articleTitle: "Full ou Cob : comment choisir ?",
+    title: "Taille disponible",
+    articleTitle: "Quelle taille pour le Licol Horizon ?",
     paragraphs: [
-      "La taille Full convient aux chevaux de sport et de selle adultes de morphologie standard. C'est la taille la plus courante.",
-      "La taille Cob est adaptée aux poneys grands gabarits et aux chevaux de morphologie plus fine.",
+      "Le Licol Horizon est proposé uniquement en taille Full, adaptée aux chevaux de sport et de selle adultes de morphologie standard. C'est la taille la plus courante.",
+      "Il se règle en nuque et en museau pour s'ajuster à la tête de votre cheval.",
       "En cas de doute, mesurez le tour de tête de votre cheval ou contactez-nous avant commande.",
     ],
   },

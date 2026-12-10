@@ -10,6 +10,7 @@
    - Recherche activée ; paiement dans ChatGPT et publicités désactivés
    Ne contient aucun secret, coût, marge, donnée client ou fournisseur. */
 
+import { pieceSpecs } from "@/lib/piece-specs";
 import { createClient } from "@supabase/supabase-js";
 import { products, type Product, type ColourKey, type Size } from "@/lib/products";
 import { PIECES } from "@/lib/pieces";
@@ -322,7 +323,7 @@ function pieceItems(stock: StockMap | null): FeedItem[] {
       const group = `elekka-${slug}`;
       // « Muserolle » + « Muserolle Signature » → « Muserolle Signature » (pas de répétition)
       const modelName = model.label.toLowerCase().startsWith(piece.name.toLowerCase()) ? model.label.slice(piece.name.length).trim() : model.label;
-      const specs = piece.specs.filter(([k]) => !["Expédition", "Livraison"].includes(k)).map(([k, v]) => `${k} : ${v}`).join(". ");
+      const specs = pieceSpecs(piece, model).filter(([k]) => !["Expédition", "Livraison"].includes(k)).map(([k, v]) => `${k} : ${v}`).join(". ");
       for (const c of colours) {
         const imgs = cleanImages(model.images?.[c.key as ColourKey]);
         for (const size of sizes) {

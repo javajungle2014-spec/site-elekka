@@ -19,7 +19,7 @@ export const productFaq: Record<string, { q: string; a: string }[]> = {
   ],
   "licol-1": [
     { q: "Le Licol Horizon est-il adapté pour le transport ?", a: "Oui. Le Licol Horizon est robuste, réglable en nuque et en museau, et conçu pour un usage quotidien incluant le transport. Sa quincaillerie inox résiste à l'humidité." },
-    { q: "Quelle est la différence entre Full et Cob pour un licol ?", a: "Le Full convient aux chevaux de grande taille (à partir de 1,65 m). Le Cob est adapté aux poneys et petits chevaux. Le licol est réglable, ce qui permet de compenser une légère différence de taille." },
+    { q: "Quelle taille choisir pour le Licol Horizon ?", a: "Le Licol Horizon est proposé uniquement en taille Full, qui convient aux chevaux de selle et de sport de morphologie standard (à partir d'environ 1,65 m au garrot). Il est réglable en nuque et en museau." },
   ],
   "renes-1": [
     { q: "Le grip caoutchouc s'use-t-il rapidement ?", a: "Non. Le caoutchouc est intégré dans le cuir pleine fleur et traité pour résister à l'usage intensif. Avec un entretien régulier, ces rênes durent plusieurs saisons." },

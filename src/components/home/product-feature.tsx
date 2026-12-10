@@ -32,7 +32,7 @@ const featureData: Record<string, { Icon: React.ElementType; title: string; text
     { Icon: Leaf,   title: "Cuir pleine fleur",  text: "Résistant et souple dès le premier usage, pour un usage quotidien durable." },
     { Icon: Heart,  title: "Licol anatomique",    text: "Conçu pour respecter les zones sensibles — nuque, joues et chanfrein." },
     { Icon: Ruler,  title: "Mousqueton rapide",    text: "Pose et retrait en quelques secondes — plus de temps perdu, plus de confort au quotidien." },
-    { Icon: Tag,    title: "Tailles Full et Cob", text: "Adapté aux chevaux de sport comme aux poneys de compétition." },
+    { Icon: Tag,    title: "Taille Full",          text: "Pour chevaux de selle et de sport, réglable en nuque et en museau." },
   ],
   "licol-2": [
     { Icon: Heart,  title: "Museau rembourré",    text: "Rembourrage doux sur le museau pour prévenir les frottements lors des longues attaches." },
@@ -44,7 +44,7 @@ const featureData: Record<string, { Icon: React.ElementType; title: string; text
     { Icon: Barbell, title: "Grip caoutchouc",     text: "Prise en main sûre et précise, même par temps humide ou en transpiration." },
     { Icon: Leaf,         title: "Cuir pleine fleur",   text: "Légères et résistantes, elles s'assouplissent progressivement à l'usage." },
     { Icon: Star,         title: "Esthétique soignée",  text: "Coutures apparentes, galons tressés et finitions qui font la différence au premier regard." },
-    { Icon: Ruler,        title: "Longueur standard",   text: "Adaptée à toutes les disciplines, Full et Cob disponibles." },
+    { Icon: Ruler,        title: "Longueur standard",   text: "Taille unique, adaptée à toutes les disciplines et à tous les filets Elekka." },
   ],
   "renes-2": [
     { Icon: Leaf,         title: "Arrêtoirs en cuir",       text: "Points d'appui fermes et confortables, pour une prise en main sûre et précise." },

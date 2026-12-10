@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUp, ArrowDown, Check } from "@phosphor-icons/react";
 import { formatPrice } from "@/lib/products";
 import { useCart } from "@/lib/cart-store";
 import type { ColourKey, Size } from "@/lib/products";
+import { pieceSpecs } from "@/lib/piece-specs";
 
 export type PieceModel = {
   key: string;
@@ -17,6 +18,8 @@ export type PieceModel = {
   stockSlug?: string;
   colours?: { key: ColourKey; label: string; swatch: string }[];
   sizes?: Size[];
+  /** Bouclerie propre au modèle (remplace la ligne « Bouclerie » des caractéristiques) */
+  bouclerie?: string;
 };
 
 export type Piece = {
@@ -306,7 +309,7 @@ export function PieceDetail({ piece, initial }: { piece: Piece; initial?: { mode
 
             {/* Specs */}
             <div className="border-t border-line pt-6 grid grid-cols-2 gap-4">
-              {piece.specs.map(([label, value]) => (
+              {pieceSpecs(piece, activeModel).map(([label, value]) => (
                 <div key={label}>
                   <p className="kicker-tight text-muted">{label}</p>
                   <p className="mt-1.5 text-sm font-semibold">{value}</p>

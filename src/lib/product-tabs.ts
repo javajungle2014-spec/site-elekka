@@ -25,6 +25,18 @@ Le browband anatomique large — 5,5 cm — est conçu pour répartir la pressio
 Le Fusion convient aux cavaliers qui travaillent plusieurs chevaux aux morphologies différentes, ou qui cherchent un bridon qui évoluera avec leur pratique sans devoir en racheter un.`,
 };
 
+/* Bouclerie par modèle (information fournie par Elekka). Le Signature associe acier
+   inoxydable et laiton : ne jamais le présenter comme entièrement en inox. */
+export const BOUCLERIE: Record<string, string> = {
+  signature: "Acier inoxydable et laiton, finition argentée.",
+};
+const DEFAULT_BOUCLERIE = "Acier inoxydable, finition argentée.";
+
+/** Onglet « Composition » adapté au modèle */
+export function compositionFor(slug: string): string {
+  return sharedTabs.composition.replace("{{BOUCLERIE}}", BOUCLERIE[slug] ?? DEFAULT_BOUCLERIE);
+}
+
 // Contenu identique pour tous les produits
 export const sharedTabs = {
   taille: `**Full ou Cob ?**
@@ -53,7 +65,7 @@ Mousse haute densité gainée de cuir. Épaisseur de 2,5 à 3 cm sur la museroll
 
 **Éléments métalliques**
 
-Acier inoxydable, finition argentée. Résistant à l'humidité, à la transpiration et à l'usure. Chaque boucle, anneau et attache est sélectionné pour sa solidité sur le long terme.
+{{BOUCLERIE}} Résistant à l'humidité, à la transpiration et à l'usure. Chaque boucle, anneau et attache est sélectionné pour sa solidité sur le long terme.
 
 **Rênes offertes** (avec chaque filet)
 

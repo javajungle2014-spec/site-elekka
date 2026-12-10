@@ -42,11 +42,12 @@ export const products: Product[] = [
     description:
       "Têtière anatomique incurvée, muserolle redessinée. Un filet pensé pour préserver les zones sensibles du cheval.",
     longDescription:
-      "Le Signature a été dessiné par Lucas, fondateur d'Elekka, à partir des contraintes observées sur ses propres chevaux de concours. La têtière anatomique se creuse pour libérer la nuque ; la muserolle rembourrée de 2,5 à 3 cm évite les pressions sur le nez.",
+      "Le Signature a été dessiné par Lucas, fondateur d'Elekka, à partir des contraintes observées sur ses propres chevaux de concours. La têtière anatomique se creuse pour libérer la nuque ; la muserolle rembourrée de 2,5 à 3 cm évite les pressions sur le nez. La bouclerie associe acier inoxydable et laiton, en finition argentée.",
     highlights: [
       "Têtière anatomique creusée pour la nuque",
       "Muserolle rembourrée 2,5 – 3 cm",
       "Browband Full 17\" / Cob 16\"",
+      "Bouclerie acier inoxydable et laiton, finition argentée",
       "Rênes caoutchouc offertes",
       "Coloris Havana Brown ou Noir",
     ],
@@ -197,7 +198,7 @@ export const products: Product[] = [
       "Cuir pleine fleur, pleine épaisseur",
       "Quincaillerie inox argentée — résistante à l'humidité",
       "Réglage précis en nuque et museau",
-      "Tailles Full et Cob",
+      "Taille Full",
     ],
     colours: [
       {

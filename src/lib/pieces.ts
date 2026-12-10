@@ -14,8 +14,9 @@ export const MUSEROLLE: Piece = {
           "havana-brown": ["/products/pieces/muserolle/muserolle-simple-havana-brown-01.png"],
         }, colours: [
           { key: "havana-brown", label: "Havana Brown", swatch: "#4a2a1a" },
+          { key: "noir",         label: "Noir",          swatch: "#0a0a0a" },
         ]},
-        { key: "rembourree", label: "Muserolle Signature", desc: "2,5 à 3 cm d'épaisseur — protège et adoucit le contact — Signature", priceEUR: 54.25, stockSlug: "muserolle-signature", images: {
+        { key: "rembourree", label: "Muserolle Signature", desc: "2,5 à 3 cm d'épaisseur — protège et adoucit le contact — Signature", priceEUR: 54.25, stockSlug: "muserolle-signature", bouclerie: "Acier inoxydable et laiton, finition argentée", images: {
           "havana-brown": ["/products/pieces/muserolle/muserolle-rembourree-havana-brown-01.png"],
           "noir":         ["/products/pieces/muserolle/muserolle-rembourree-noir-01.png"],
         }},
@@ -54,6 +55,7 @@ export const FRONTAL: Piece = {
           },
           colours: [
             { key: "havana-brown", label: "Havana Brown", swatch: "#4a2a1a" },
+            { key: "noir",         label: "Noir",          swatch: "#0a0a0a" },
           ],
           sizes: ["Full"],
         },
@@ -63,6 +65,7 @@ export const FRONTAL: Piece = {
           desc: "Légèrement incurvé, suit la morphologie du front — Signature",
           priceEUR: 38.75,
           stockSlug: "frontal-signature",
+          bouclerie: "Acier inoxydable et laiton, finition argentée",
           images: {
             "havana-brown": ["/products/pieces/frontal/frontal-signature-havana-brown-01.png"],
             "noir":         ["/products/pieces/frontal/frontal-signature-noir-01.png"],
@@ -77,6 +80,7 @@ export const FRONTAL: Piece = {
       ],
       colours: [
         { key: "havana-brown", label: "Havana Brown", swatch: "#4a2a1a" },
+        { key: "noir",         label: "Noir",          swatch: "#0a0a0a" },
       ],
       sizes: ["Full", "Cob"],
       specs: [
@@ -100,8 +104,9 @@ export const TETIERE: Piece = {
           "havana-brown": ["/products/pieces/tetiere/tetiere-classique-havana-brown-01.png"],
         }, colours: [
           { key: "havana-brown", label: "Havana Brown", swatch: "#4a2a1a" },
+          { key: "noir",         label: "Noir",          swatch: "#0a0a0a" },
         ]},
-        { key: "signature", label: "Anatomique Signature", desc: "Incurvée — soulage la nuque et libère les oreilles", priceEUR: 62, stockSlug: "tetiere-signature", images: {
+        { key: "signature", label: "Anatomique Signature", desc: "Incurvée — soulage la nuque et libère les oreilles", priceEUR: 62, stockSlug: "tetiere-signature", bouclerie: "Acier inoxydable et laiton, finition argentée", images: {
           "havana-brown": ["/products/pieces/tetiere/tetiere-signature-havana-brown-01.png"],
           "noir":         ["/products/pieces/tetiere/tetiere-signature-noir-01.png"],
         }},

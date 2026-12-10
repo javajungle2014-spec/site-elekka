@@ -12,6 +12,7 @@ import { toParquet } from "../src/lib/openai-feed-parquet";
 import { getServerPrice } from "../src/lib/prices";
 import { products } from "../src/lib/products";
 import { SITE_URL } from "../src/lib/site";
+import { PIECES } from "../src/lib/pieces";
 
 const failures: string[] = [];
 const check = (ok: boolean, msg: string) => { if (!ok) failures.push(msg); };
@@ -183,7 +184,21 @@ async function main() {
   for (const i of sig.filter((x) => x.color === "Noir")) check(i.image_url.includes("signature-noir"), `${i.item_id} : photo principale non noire`);
   check(items.some((i) => !i.listing_has_variations), "Aucun produit sans variante testé");
   check(items.some((i) => i.availability === "out_of_stock"), "Aucune référence en rupture testée");
-  check(!items.some((i) => i.group_id === "elekka-essentiel" && i.color === "Noir"), "Essentiel Noir présent sans photo officielle");
+  // Intégration automatique : une variante du catalogue est dans le flux SI ET SEULEMENT SI
+  // son coloris a une photo officielle (jamais la photo d'un autre coloris).
+  const expected = new Set<string>();
+  for (const p of products.filter((p) => !p.hidden && !["enrenement-1", "enrenement-2", "renes-2"].includes(p.slug)))
+    for (const c of p.colours) if (c.images.some((i) => !i.includes("|"))) expected.add(`elekka-${p.slug}|${c.label}`);
+  for (const piece of PIECES) for (const m of piece.models)
+    for (const c of m.colours ?? piece.colours) if ((m.images?.[c.key] ?? []).length > 0) expected.add(`elekka-${m.stockSlug}|${c.label}`);
+  const present = new Set(items.map((i) => `${i.group_id}|${i.color}`));
+  for (const e of expected) check(present.has(e), `Variante avec photo absente du flux : ${e}`);
+  for (const e of present) check(expected.has(e), `Variante sans photo officielle dans le flux : ${e}`);
+  // Tailles réellement commercialisées
+  check(items.filter((i) => i.group_id === "elekka-licol-1").every((i) => i.size === "Full"), "Licol Horizon : taille autre que Full");
+  check(items.filter((i) => i.group_id === "elekka-frontal-essentiel").every((i) => i.size === "Full"), "Frontal Essentiel : taille autre que Full");
+  // Bouclerie Signature : jamais présentée comme uniquement en inox
+  for (const i of items.filter((x) => /signature/.test(x.group_id))) check(/laiton/i.test(i.description) && !/Inox poli/.test(i.description), `${i.item_id} : bouclerie Signature incomplète`);
 
   // 14. JSONL : une ligne = un objet complet, UTF-8 sans BOM, aucun double encodage
   const jsonlText = toJsonl(items);
