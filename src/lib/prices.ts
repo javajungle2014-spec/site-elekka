@@ -54,7 +54,12 @@ const PIECE_PRICES: Record<string, number> = Object.fromEntries(
   ),
 );
 
+// Produits retirés de la vente : refusés au paiement même si une requête les envoie.
+// (Les autres produits masqués restent facturables : ils servent d'options sur la fiche filet.)
+const NOT_FOR_SALE = new Set(["fusion"]);
+
 export function getServerPrice(slug: string): number | null {
+  if (NOT_FOR_SALE.has(slug)) return null;
   const product = products.find(p => p.slug === slug);
   if (product) return product.priceEUR;
   return PIECE_PRICES[slug] ?? null;
