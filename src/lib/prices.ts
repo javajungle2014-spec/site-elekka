@@ -1,4 +1,5 @@
 import { products } from "./products";
+import { PIECES } from "./pieces";
 
 const PROMO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -42,18 +43,16 @@ export async function insertUniquePromoCode(
   return code;
 }
 
-// Prix des pièces détachées (côté serveur)
-const PIECE_PRICES: Record<string, number> = {
-  "muserolle-essentiel": 27.99,
-  "muserolle-signature": 54.25,
-  "muserolle-fusion":    54.25,
-  "frontal-essentiel":   19.99,
-  "frontal-fusion":      38.75,
-  "frontal-signature":   38.75,
-  "tetiere-essentiel":   31.99,
-  "tetiere-signature":   62,
-  "tetiere-fusion":      62,
-};
+// Prix des pièces détachées : lus dans le catalogue des pièces (src/lib/pieces.ts),
+// le même que celui affiché sur les fiches. Une seule source, donc pas d'écart
+// possible entre le prix affiché et le prix facturé.
+const PIECE_PRICES: Record<string, number> = Object.fromEntries(
+  PIECES.flatMap((piece) =>
+    piece.models
+      .filter((m) => m.stockSlug)
+      .map((m) => [m.stockSlug as string, m.priceEUR ?? piece.priceEUR]),
+  ),
+);
 
 export function getServerPrice(slug: string): number | null {
   const product = products.find(p => p.slug === slug);
