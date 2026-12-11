@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=qrcode&utm_medium=print&utm_campaign=imprimeur",
         permanent: false,
       },
+      // La FAQ a une seule adresse officielle, dans la rubrique Ressources.
+      { source: "/faq", destination: "/ressources/faq", permanent: true },
     ];
   },
   async headers() {

@@ -47,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/ressources/guide-bridon-complet`,      lastModified: new Date(GUIDE_UPDATED), changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/ressources/elekka-vs-grandes-marques`, lastModified: new Date(COMPARATIF_UPDATED), changeFrequency: "monthly", priority: 0.7 },
     ...articleUrls,
-    { url: `${BASE}/faq`,                     changeFrequency: "monthly", priority: 0.5 },
+    { url: `${BASE}/ressources/faq`,          changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/confidentialite`,         changeFrequency: "yearly",  priority: 0.3 },
   ];
 }

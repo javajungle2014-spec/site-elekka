@@ -40,15 +40,15 @@ export const conseils: Article[] = [
       },
       {
         heading: "Cuir ou synthétique ?",
-        body: "Le cuir pleine fleur reste la référence en équitation. Plus durable, plus souple avec le temps, respectueux de la peau du cheval — il s'entretient et se bonifie à l'usage. Les matières synthétiques sont plus accessibles mais vieillissent moins bien et offrent moins de confort à long terme.",
+        body: "Le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference) reste la référence en équitation. Plus durable, plus souple avec le temps, respectueux de la peau du cheval — il s'entretient et se bonifie à l'usage. Les matières synthétiques sont plus accessibles mais vieillissent moins bien et offrent moins de confort à long terme.",
       },
       {
         heading: "Full ou Cob : quelle taille choisir ?",
-        body: "La taille dépend de la morphologie de la tête de votre cheval : Full pour la plupart des chevaux de selle, Cob pour les poneys D, les petits chevaux et les têtes fines. Pour trancher sans risque, notre guide « Full ou Cob : comment mesurer la tête de son cheval » détaille les trois mesures à prendre avec un simple mètre souple.",
+        body: "La taille dépend de la morphologie de la tête de votre cheval : Full pour la plupart des chevaux de selle, Cob pour les poneys D, les petits chevaux et les têtes fines. Pour trancher sans risque, [notre guide « Full ou Cob : comment mesurer la tête de son cheval »](/ressources/conseils/mesurer-tete-cheval-taille-filet) détaille les trois mesures à prendre avec un simple mètre souple.",
       },
       {
         heading: "Filet classique ou anatomique ?",
-        body: "Un filet classique convient à la grande majorité des chevaux. Un filet anatomique, avec sa têtière incurvée et sa muserolle rembourrée, est particulièrement recommandé pour les chevaux sensibles au niveau de la nuque ou du chanfrein. Il favorise la décontraction, réduit les tensions et améliore la précision des aides. Si votre cheval résiste ou semble inconfortable avec un filet classique, le choix anatomique vaut largement la peine d'être envisagé.",
+        body: "Un filet classique convient à la grande majorité des chevaux. Un [filet anatomique](/ressources/conseils/filet-anatomique-bienfaits), avec sa têtière incurvée et sa muserolle rembourrée, est particulièrement recommandé pour les chevaux sensibles au niveau de la nuque ou du chanfrein. Il favorise la décontraction, réduit les tensions et améliore la précision des aides. Si votre cheval résiste ou semble inconfortable avec un filet classique, le choix anatomique vaut largement la peine d'être envisagé.",
       },
     ],
   },
@@ -95,7 +95,7 @@ export const conseils: Article[] = [
         body: "Rangez votre filet dans un endroit sec, tempéré et aéré. Évitez les lieux humides, les sacs fermés trop longtemps ou les fortes variations de température. Un porte-bridon adapté permet de conserver la forme du filet et d'éviter les plis inutiles.",
       },
       {
-        body: "Bien entretenu, un filet en cuir ne se remplace pas vite. Il vous accompagne, se patine et gagne en caractère avec le temps.",
+        body: "Bien entretenu, un filet en cuir ne se remplace pas vite. Il vous accompagne, [se patine](/ressources/blog/patine-cuir-filet-elekka) et gagne en caractère avec le temps.",
       },
     ],
   },
@@ -125,7 +125,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Une tête sensible, des zones à respecter",
-        body: "La tête du cheval est une zone particulièrement sensible. La nuque, les oreilles, le chanfrein, les tempes, les barres et la mâchoire concentrent de nombreuses terminaisons nerveuses. Un filet mal ajusté, trop serré ou mal conçu peut créer des pressions inutiles. À long terme, ces tensions peuvent gêner le cheval dans son attitude, sa décontraction et sa disponibilité au travail. Le rôle d'un filet anatomique est donc simple : mieux répartir les pressions et libérer les zones sensibles.",
+        body: "La tête du cheval est une zone particulièrement sensible. La nuque, les oreilles, le chanfrein, les tempes, les barres et la mâchoire concentrent de nombreuses terminaisons nerveuses. Un filet [mal ajusté](/ressources/conseils/ajuster-filet-bridon-cheval), trop serré ou mal conçu peut créer des pressions inutiles. À long terme, ces tensions peuvent gêner le cheval dans son attitude, sa décontraction et sa disponibilité au travail. Le rôle d'un filet anatomique est donc simple : mieux répartir les pressions et libérer les zones sensibles.",
       },
       {
         heading: "Une têtière pensée pour soulager la nuque",
@@ -242,7 +242,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "La têtière : libérer la nuque sans laisser glisser",
-        body: "La têtière doit se positionner juste derrière les oreilles sans les écraser. Vous devez pouvoir glisser deux doigts à plat entre la têtière et la nuque du cheval. Si c'est trop serré, la pression sur les oreilles et la nuque peut perturber le cheval pendant le travail. Si c'est trop lâche, le filet descend et perd sa stabilité. Sur un modèle anatomique comme le Signature, la courbure de la têtière libère naturellement la zone des oreilles — ce qui permet souvent de conserver un ajustement plus précis sans contraindre.",
+        body: "La têtière doit se positionner juste derrière les oreilles sans les écraser. Vous devez pouvoir glisser deux doigts à plat entre la têtière et la nuque du cheval. Si c'est trop serré, la pression sur les oreilles et la nuque peut perturber le cheval pendant le travail. Si c'est trop lâche, le filet descend et perd sa stabilité. Sur un modèle anatomique comme le [Signature](/boutique/signature), la courbure de la têtière libère naturellement la zone des oreilles — ce qui permet souvent de conserver un ajustement plus précis sans contraindre.",
       },
       {
         heading: "La muserolle : position et pression",
@@ -254,7 +254,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Les rênes : longueur et attache",
-        body: "Les rênes sont attachées aux anneaux du mors, de part et d'autre. La longueur doit permettre un contact doux avec une main légèrement en avant, sans que le cavalier soit obligé de se pencher en arrière pour obtenir du contact. En main libre (au repos), les rênes doivent former une légère courbe — ni tendues ni pendantes au sol.",
+        body: "Les [rênes](/ressources/conseils/choisir-renes-equitation) sont attachées aux anneaux du mors, de part et d'autre. La longueur doit permettre un contact doux avec une main légèrement en avant, sans que le cavalier soit obligé de se pencher en arrière pour obtenir du contact. En main libre (au repos), les rênes doivent former une légère courbe — ni tendues ni pendantes au sol.",
       },
       {
         heading: "Vérifier l'ensemble après le travail",
@@ -280,7 +280,7 @@ export const conseils: Article[] = [
     ],
     content: [
       {
-        body: "L'hiver est la saison où le cuir souffre le plus. Les variations de température, l'humidité des écuries, la boue et les séances de travail dans le froid créent des conditions que le cuir supporte difficilement sans un entretien adapté. Quelques ajustements simples permettent de traverser l'hiver sans abîmer son équipement.",
+        body: "L'hiver est la saison où le cuir souffre le plus. Les variations de température, l'humidité des écuries, la boue et les séances de travail dans le froid créent des conditions que le cuir supporte difficilement sans un [entretien adapté](/ressources/conseils/entretien-cuir-equestre). Quelques ajustements simples permettent de traverser l'hiver sans abîmer son équipement.",
       },
       {
         heading: "Le froid rigidifie, l'humidité fragilise",
@@ -328,7 +328,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Le matériau : cuir, synthétique ou tissu",
-        body: "Le cuir pleine fleur reste le matériau de référence pour qui cherche confort et durée de vie. Il s'assouplit à l'usage, développe une patine personnelle et offre un contact avec le mors qui évolue dans le bon sens. Le synthétique est plus facile à entretenir mais vieillit moins bien — il peut durcir ou se craqueler après quelques saisons. Le tissu (ou cord) est très utilisé en compétition car il sèche vite et offre un grip naturel sans caoutchouc.",
+        body: "Le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference) reste le matériau de référence pour qui cherche confort et durée de vie. Il s'assouplit à l'usage, développe une patine personnelle et offre un contact avec le mors qui évolue dans le bon sens. Le synthétique est plus facile à entretenir mais vieillit moins bien — il peut durcir ou se craqueler après quelques saisons. Le tissu (ou cord) est très utilisé en compétition car il sèche vite et offre un grip naturel sans caoutchouc.",
       },
       {
         heading: "Avec ou sans grip : une question de sensation",
@@ -340,7 +340,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "L'entretien : le critère qui départage",
-        body: "Une rêne en cuir bien entretenue dure 5 à 10 ans. Une rêne synthétique négligée peut se dégrader en 2 saisons. Si vous êtes prêt à consacrer 5 minutes d'entretien par semaine à vos rênes — nettoyage + baume léger — le cuir est un meilleur investissement sur la durée. Sinon, un bon synthétique de qualité reste acceptable.",
+        body: "Une rêne en cuir bien entretenue dure 5 à 10 ans. Une rêne synthétique négligée peut se dégrader en 2 saisons. Si vous êtes prêt à consacrer 5 minutes d'[entretien](/ressources/conseils/entretien-cuir-equestre) par semaine à vos rênes — nettoyage + baume léger — le cuir est un meilleur investissement sur la durée. Sinon, un bon synthétique de qualité reste acceptable.",
       },
     ],
   },
@@ -372,7 +372,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Ce que le cuir change concrètement",
-        body: "Le cuir pleine fleur s'assouplit à l'usage et épouse progressivement la morphologie de la tête du cheval. Au fil des semaines, un licol en cuir bien entretenu devient de plus en plus confortable, de plus en plus ajusté. Le contact avec la peau est plus doux que le synthétique, ce qui compte sur les zones sensibles comme le museau ou le chanfrein. La durabilité est bien supérieure : un licol en cuir correctement entretenu peut accompagner un cheval pendant des années.",
+        body: "Le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference) s'assouplit à l'usage et épouse progressivement la morphologie de la tête du cheval. Au fil des semaines, un licol en cuir [bien entretenu](/ressources/conseils/entretien-cuir-equestre) devient de plus en plus confortable, de plus en plus ajusté. Le contact avec la peau est plus doux que le synthétique, ce qui compte sur les zones sensibles comme le museau ou le chanfrein. La durabilité est bien supérieure : un licol en cuir correctement entretenu peut accompagner un cheval pendant des années.",
       },
       {
         heading: "L'entretien : un investissement de 5 minutes",
@@ -412,7 +412,7 @@ export const conseils: Article[] = [
       },
       {
         heading: "Classique ou anatomique : quelle différence concrète ?",
-        body: "Un bridon classique a une têtière droite et une muserolle simple. C'est la version la plus courante, celle qui convient à la très grande majorité des chevaux. Un bridon anatomique a une têtière incurvée (pour libérer la zone des oreilles) et souvent une muserolle rembourrée (pour mieux répartir la pression sur le chanfrein). Pour un débutant, un bridon classique de qualité comme l'Essentiel Elekka est souvent le meilleur point de départ : simple, fiable, sans complexité inutile.",
+        body: "Un bridon classique a une têtière droite et une muserolle simple. C'est la version la plus courante, celle qui convient à la très grande majorité des chevaux. Un bridon anatomique a une têtière incurvée (pour libérer la zone des oreilles) et souvent une muserolle rembourrée (pour mieux répartir la pression sur le chanfrein). Pour un débutant, un bridon classique de qualité comme l'[Essentiel Elekka](/boutique/essentiel) est souvent le meilleur point de départ : simple, fiable, sans complexité inutile.",
       },
       {
         heading: "La taille : Full ou Cob",
@@ -420,11 +420,11 @@ export const conseils: Article[] = [
       },
       {
         heading: "Cuir ou synthétique pour commencer ?",
-        body: "Le cuir demande un entretien régulier mais dure bien plus longtemps et est plus confortable pour le cheval. Le synthétique est facile à nettoyer mais vieillit moins bien. Pour un usage régulier, le cuir est un meilleur investissement — à condition d'être prêt à consacrer quelques minutes d'entretien par semaine.",
+        body: "Le cuir demande un [entretien régulier](/ressources/conseils/entretien-cuir-equestre) mais dure bien plus longtemps et est plus confortable pour le cheval. Le synthétique est facile à nettoyer mais vieillit moins bien. Pour un usage régulier, le cuir est un meilleur investissement — à condition d'être prêt à consacrer quelques minutes d'entretien par semaine.",
       },
       {
         heading: "Les erreurs à éviter",
-        body: "Ne choisissez pas un bridon uniquement sur le prix ou l'esthétique. Un bridon mal ajusté ou de mauvaise qualité peut incommoder le cheval et nuire à votre apprentissage. Vérifiez la qualité du cuir (pleine fleur, souple au toucher), la solidité des boucles et la facilité d'ajustement. Prenez le temps de l'ajuster correctement sur le cheval avant la première séance — et consultez votre moniteur si vous avez le moindre doute.",
+        body: "Ne choisissez pas un bridon uniquement sur le prix ou l'esthétique. Un bridon [mal ajusté](/ressources/conseils/ajuster-filet-bridon-cheval) ou de mauvaise qualité peut incommoder le cheval et nuire à votre apprentissage. Vérifiez la qualité du cuir (pleine fleur, souple au toucher), la solidité des boucles et la facilité d'ajustement. Prenez le temps de l'ajuster correctement sur le cheval avant la première séance — et consultez votre moniteur si vous avez le moindre doute.",
       },
     ],
   },
@@ -502,7 +502,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Quel modèle choisir ?",
-        body: "Si vous recherchez un filet simple, élégant et efficace pour le travail quotidien, l'Essentiel est le choix le plus naturel. Si votre cheval est sensible au niveau de la nuque ou du chanfrein, ou si vous souhaitez privilégier le confort anatomique, le Signature est le modèle le plus adapté. En cas d'hésitation, contactez-nous : nous vous aiderons à choisir le modèle le plus adapté à votre cheval.",
+        body: "Si vous recherchez un filet simple, élégant et efficace pour le travail quotidien, l'[Essentiel](/boutique/essentiel) est le choix le plus naturel. Si votre cheval est sensible au niveau de la nuque ou du chanfrein, ou si vous souhaitez privilégier le confort anatomique, le [Signature](/boutique/signature) est le modèle le plus adapté. En cas d'hésitation, contactez-nous : nous vous aiderons à choisir le modèle le plus adapté à votre cheval.",
       },
     ],
   },
@@ -567,11 +567,11 @@ const allBlog: Article[] = [
       },
       {
         heading: "Les avantages concrets pour votre équipement",
-        body: "Le cuir pleine fleur absorbe et restitue les graisses naturellement, ce qui lui permet de rester souple sur le long terme. Il développe avec le temps une patine unique — ce qu'on appelle le \"vieillissement beau\" du cuir. Il est également plus résistant aux déchirures et aux fissures que les autres types de cuir.",
+        body: "Le cuir pleine fleur absorbe et restitue les graisses naturellement, ce qui lui permet de rester souple sur le long terme. Il développe avec le temps une [patine unique](/ressources/blog/patine-cuir-filet-elekka) — ce qu'on appelle le \"vieillissement beau\" du cuir. Il est également plus résistant aux déchirures et aux fissures que les autres types de cuir.",
       },
       {
         heading: "Ce que ça change pour votre cheval",
-        body: "Un cuir pleine fleur correctement entretenu devient de plus en plus souple avec l'usage. Il épouse progressivement la morphologie de la tête de votre cheval, offrant un confort croissant. À l'inverse, un cuir de qualité inférieure peut durcir, se fissurer et créer des points de frottement.",
+        body: "Un cuir pleine fleur [correctement entretenu](/ressources/conseils/entretien-cuir-equestre) devient de plus en plus souple avec l'usage. Il épouse progressivement la morphologie de la tête de votre cheval, offrant un confort croissant. À l'inverse, un cuir de qualité inférieure peut durcir, se fissurer et créer des points de frottement.",
       },
       {
         heading: "Elekka et le cuir pleine fleur",
@@ -650,11 +650,11 @@ const allBlog: Article[] = [
       },
       {
         heading: "Ce que la patine révèle sur la qualité du cuir",
-        body: "Seul le cuir pleine fleur develop une vraie patine. Les cuirs corrigés (recollés, enduits d'une couche artificielle) ne se patinent pas — ils s'usent. La patine est donc un marqueur de qualité : elle prouve que le cuir est authentique, travaillé dans sa couche noble. Un bridon qui se bonifie avec le temps est un bridon fait pour durer.",
+        body: "Seul le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference) développe une vraie patine. Les cuirs corrigés (recollés, enduits d'une couche artificielle) ne se patinent pas — ils s'usent. La patine est donc un marqueur de qualité : elle prouve que le cuir est authentique, travaillé dans sa couche noble. Un bridon qui se bonifie avec le temps est un bridon fait pour durer.",
       },
       {
         heading: "Entretenir pour encourager la patine",
-        body: "La patine se développe naturellement — mais l'entretien régulier l'oriente dans le bon sens. Un cuir nourri régulièrement avec un baume de qualité restera souple, développera une patine régulière et uniforme. Un cuir négligé se dessèche, se rigidifie et 'patine' de manière irrégulière — avec des zones craquelées peu esthétiques. L'entretien ne freine pas la patine. Il la guide.",
+        body: "La patine se développe naturellement — mais l'[entretien régulier](/ressources/conseils/entretien-cuir-equestre) l'oriente dans le bon sens. Un cuir nourri régulièrement avec un baume de qualité restera souple, développera une patine régulière et uniforme. Un cuir négligé se dessèche, se rigidifie et 'patine' de manière irrégulière — avec des zones craquelées peu esthétiques. L'entretien ne freine pas la patine. Il la guide.",
       },
       {
         heading: "Le noir : moins visible mais réel",
@@ -684,7 +684,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Des zones de pression identifiées",
-        body: "La tête du cheval concentre une densité remarquable de terminaisons nerveuses — nuque, oreilles, chanfrein, barres. Un équipement mal conçu crée des points de pression qui, répétés séance après séance, génèrent des tensions qui remontent dans tout le corps. Ce n'est pas toujours spectaculaire. Mais c'est permanent. C'est pour réduire ces tensions que le Signature a été conçu avec une têtière anatomique incurvée et une muserolle rembourrée — deux détails qui font une vraie différence dans la qualité du travail et le confort du cheval.",
+        body: "La tête du cheval concentre une densité remarquable de terminaisons nerveuses — nuque, oreilles, chanfrein, barres. Un équipement mal conçu crée des points de pression qui, répétés séance après séance, génèrent des tensions qui remontent dans tout le corps. Ce n'est pas toujours spectaculaire. Mais c'est permanent. C'est pour réduire ces tensions que le [Signature](/boutique/signature) a été conçu avec une têtière anatomique incurvée et une muserolle rembourrée — deux détails qui font une vraie différence dans la qualité du travail et le confort du cheval.",
       },
       {
         heading: "La qualité du cuir : une question de contact",
@@ -692,7 +692,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "L'ajustement : la pièce que beaucoup oublient",
-        body: "Un filet de qualité mal ajusté reste inconfortable. C'est pourquoi chaque modèle Elekka est réglable sur plusieurs crans, et que nous prenons le temps de répondre aux questions d'ajustement — par email, avec les mensurations du cheval si besoin. La qualité du produit ne vaut que si elle est accompagnée d'un bon réglage.",
+        body: "Un filet de qualité [mal ajusté](/ressources/conseils/ajuster-filet-bridon-cheval) reste inconfortable. C'est pourquoi chaque modèle Elekka est réglable sur plusieurs crans, et que nous prenons le temps de répondre aux questions d'ajustement — par email, avec les mensurations du cheval si besoin. La qualité du produit ne vaut que si elle est accompagnée d'un bon réglage.",
       },
       {
         heading: "Une marque née en écurie",
@@ -722,7 +722,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Ce que nous partageons avec elles",
-        body: "La matière première d'abord : le cuir pleine fleur. C'est la même couche de peau, la même densité, la même qualité de base que ce qu'utilisent les meilleures maisons. Les procédés de coupe, de couture et de finition suivent les mêmes exigences. La bouclerie est sélectionnée pour la même durabilité. Quand vous posez un Elekka à côté d'un bridon haut de gamme, la différence n'est pas dans le cuir.",
+        body: "La matière première d'abord : le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference). C'est la même couche de peau, la même densité, la même qualité de base que ce qu'utilisent les meilleures maisons. Les procédés de coupe, de couture et de finition suivent les mêmes exigences. La bouclerie est sélectionnée pour la même durabilité. Quand vous posez un Elekka à côté d'un bridon haut de gamme, la différence n'est pas dans le cuir.",
       },
       {
         heading: "Ce qui justifie le prix des grandes marques",
@@ -772,7 +772,7 @@ const allBlog: Article[] = [
       },
       {
         heading: "Ce que j'aurais voulu savoir avant",
-        body: "Concevoir un filet, c'est apprendre à écouter des chevaux qui ne parlent pas. Leurs signaux sont subtils — une oreille qui pointe, une mâchoire qui se serre, une résistance à la flexion latérale. Ce sont eux les vrais testeurs. Et leur verdict, au bout de quelques séances, est sans appel. Le Signature que vous achetez aujourd'hui est le résultat de tous ces essais. Pas d'une idée, mais d'une écoute.",
+        body: "Concevoir un filet, c'est apprendre à écouter des chevaux qui ne parlent pas. Leurs signaux sont subtils — une oreille qui pointe, une mâchoire qui se serre, une résistance à la flexion latérale. Ce sont eux les vrais testeurs. Et leur verdict, au bout de quelques séances, est sans appel. Le [Signature](/boutique/signature) que vous achetez aujourd'hui est le résultat de tous ces essais. Pas d'une idée, mais d'une écoute.",
       },
     ],
   },
@@ -789,7 +789,7 @@ const allBlog: Article[] = [
     content: [
       { body: "Le cross est une épreuve exigeante. Le cheval est sollicité sur la durée, sous des efforts intenses, sur un terrain varié. Le choix du bridon n'est pas anodin : il doit être sûr, confortable, et favoriser la concentration du cheval sur les obstacles." },
       { heading: "Anatomique ou classique ?", body: "Pour le cross, un bridon anatomique présente un avantage réel : la têtière incurvée décharge la nuque pendant les phases d'effort intense. Sur les chevaux qui se crispent en parcours ou résistent à la mise en contact, la différence est souvent visible dès les premiers obstacles. Un bridon classique bien ajusté reste néanmoins adapté à la grande majorité des chevaux." },
-      { heading: "La muserolle au cross", body: "La muserolle française est autorisée dans la quasi-totalité des épreuves de cross. Une muserolle rembourrée (comme celle du Signature) offre un confort supplémentaire sans modifier le comportement du filet. Vérifiez toujours les règlements spécifiques de votre épreuve." },
+      { heading: "La muserolle au cross", body: "La [muserolle française](/ressources/blog/muserolle-francaise-cheval) est autorisée dans la quasi-totalité des épreuves de cross. Une muserolle rembourrée (comme celle du [Signature](/boutique/signature)) offre un confort supplémentaire sans modifier le comportement du filet. Vérifiez toujours les règlements spécifiques de votre épreuve." },
       { heading: "Sécurité et réglementation", body: "Pour les épreuves officielles (FFE, FEI), le bridon doit être en cuir ou synthétique, sans pièce métallique apparente sur le chanfrein. Les muserolles padded sont généralement autorisées. Vérifiez systématiquement la liste des équipements autorisés avant chaque compétition." },
     ],
   },
@@ -806,8 +806,8 @@ const allBlog: Article[] = [
     content: [
       { body: "En compétition, le bridon est le premier équipement visible par le juge. Un filet mal ajusté, inconfortable ou non réglementaire peut affecter la performance du cheval — et dans certains cas, entraîner une élimination." },
       { heading: "Réglementation par discipline", body: "En dressage, les règlements FFE et FEI imposent des restrictions précises : muserolle simple ou combinée selon le niveau, frontal discret, pas de pièce colorée. En saut d'obstacles (CSO), la tolérance est plus grande — muserolles rembourrées et frontaux larges sont généralement autorisés. En complet (CCE/CCI), chaque épreuve a ses propres règles." },
-      { heading: "Réglages clés d'un bridon de compétition", body: "Un bridon bien réglé : deux doigts entre la muserolle et le chanfrein, têtière posée deux travers de doigt derrière les oreilles, mors dans les commissures avec un léger sourire. En compétition, vérifiez ces points systématiquement avant de monter." },
-      { heading: "Cuir vs synthétique en compétition", body: "Le cuir pleine fleur reste la référence en compétition équestre. Plus souple avec l'usage, il transmet fidèlement les aides et projette un soin du détail apprécié à tous les niveaux. Le synthétique est toléré mais perçu comme moins sérieux dans les paddocks de compétition exigeants." },
+      { heading: "Réglages clés d'un bridon de compétition", body: "Un bridon [bien réglé](/ressources/conseils/ajuster-filet-bridon-cheval) : deux doigts entre la muserolle et le chanfrein, têtière posée deux travers de doigt derrière les oreilles, mors dans les commissures avec un léger sourire. En compétition, vérifiez ces points systématiquement avant de monter." },
+      { heading: "Cuir vs synthétique en compétition", body: "Le [cuir pleine fleur](/ressources/blog/cuir-pleine-fleur-difference) reste la référence en compétition équestre. Plus souple avec l'usage, il transmet fidèlement les aides et projette un soin du détail apprécié à tous les niveaux. Le synthétique est toléré mais perçu comme moins sérieux dans les paddocks de compétition exigeants." },
     ],
   },
   {
@@ -823,7 +823,7 @@ const allBlog: Article[] = [
     content: [
       { body: "La muserolle est un composant du bridon souvent sous-estimé. Pourtant, c'est elle qui définit la communication entre le cavalier et la bouche du cheval, via l'effet de la muserolle sur le chanfrein." },
       { heading: "La muserolle française : définition", body: "La muserolle française (ou muserolle simple) est la plus courante. Elle encercle le chanfrein en passant au-dessus du mors, et se ferme sous la jugulaire. Simple à régler, elle convient à la grande majorité des chevaux qui n'ont pas de sensibilité particulière au chanfrein." },
-      { heading: "Comment l'ajuster correctement", body: "Une muserolle française bien réglée se positionne deux travers de doigt sous la pommette. Elle doit permettre l'introduction de deux doigts entre le cuir et le chanfrein. Trop serrée, elle empêche la mastication et provoque des tensions. Trop lâche, elle perd son effet." },
+      { heading: "Comment l'ajuster correctement", body: "Une muserolle française [bien réglée](/ressources/conseils/ajuster-filet-bridon-cheval) se positionne deux travers de doigt sous la pommette. Elle doit permettre l'introduction de deux doigts entre le cuir et le chanfrein. Trop serrée, elle empêche la mastication et provoque des tensions. Trop lâche, elle perd son effet." },
       { heading: "Muserolle française vs muserolle anatomique", body: "La muserolle anatomique (rembourrée) offre une surface de contact plus large sur le chanfrein, répartissant mieux la pression. Elle est recommandée pour les chevaux sensibles ou ceux qui présentent des résistances liées à l'inconfort facial. La muserolle française reste le choix de référence pour les chevaux sans sensibilité particulière." },
     ],
   },

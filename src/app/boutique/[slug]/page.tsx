@@ -8,6 +8,7 @@ import { EnrenementProductDetail } from "@/components/boutique/enrenement-produc
 import { productSchema, breadcrumbSchema, faqSchema } from "@/lib/structured-data";
 import { guidesForProduct } from "@/lib/article-links";
 import { ProductGuides } from "@/components/ressources/related-links";
+import { ProductPieces } from "@/components/boutique/product-pieces";
 import { productFaq } from "@/lib/product-faq";
 import { getProductRating } from "@/lib/product-ratings";
 import { loadStock, availabilityFor } from "@/lib/openai-feed";
@@ -78,7 +79,7 @@ export default async function ProductPage({
     </>
   );
 
-  const guides = <ProductGuides items={guidesForProduct(product.slug)} />;
+  const guides = <><ProductPieces slug={product.slug} /><ProductGuides items={guidesForProduct(product.slug)} /></>;
 
   if (product.category === "Rênes")        return <>{schema}<RenesProductDetail product={product} initialColour={validColour as import("@/lib/products").ColourKey | undefined} />{guides}</>;
   if (product.category === "Licols")      return <>{schema}<LicolProductDetail product={product} />{guides}</>;

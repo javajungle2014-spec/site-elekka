@@ -1,3 +1,4 @@
+import { InlineLinks } from "@/components/ressources/inline-links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -67,7 +68,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             {block.heading && (
               <h2 className="text-lg font-semibold">{block.heading}</h2>
             )}
-            <p className="text-sm text-muted leading-relaxed">{block.body}</p>
+            <p className="text-sm text-muted leading-relaxed"><InlineLinks text={block.body} /></p>
           </div>
         ))}
       </div>

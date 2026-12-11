@@ -28,7 +28,7 @@ export function GET() {
     "## Aide au choix",
     `- [Guide des tailles Full ou Cob](${SITE_URL}/ressources/conseils/mesurer-tete-cheval-taille-filet)`,
     `- [Guide complet du bridon](${SITE_URL}/ressources/guide-bridon-complet)`,
-    `- [Questions fréquentes](${SITE_URL}/faq)`,
+    `- [Questions fréquentes](${SITE_URL}/ressources/faq)`,
     `- [Conseils équestres](${SITE_URL}/ressources/conseils)`,
     "",
     "## La marque",
