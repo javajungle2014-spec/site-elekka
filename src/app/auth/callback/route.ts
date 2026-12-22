@@ -5,7 +5,9 @@ import { cookies } from "next/headers";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/compte";
+  // Seulement un chemin interne (« /compte »…) : jamais « //site », « /\\site » ni « @site »
+  const rawNext = searchParams.get("next") ?? "/compte";
+  const next = /^\/(?![\/\\])[^\s]*$/.test(rawNext) ? rawNext : "/compte";
   const type = searchParams.get("type");
 
   if (code) {

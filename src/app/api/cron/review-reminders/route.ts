@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { isCron } from "@/lib/server-auth";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { randomBytes } from "crypto";
 import { SITE_URL, CONTACT_EMAIL } from "@/lib/site";
+import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,18 +45,18 @@ function reviewEmail({ firstName, orderNumber, token, round }: {
       <p style="color:#fafaf9;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0">Elekka — Votre avis</p>
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
-      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bonjour ${firstName}.</h2>
+      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bonjour ${esc(firstName)}.</h2>
       <p style="color:#737373;font-size:14px;margin:0 0 24px;line-height:1.7">${intro}</p>
       <p style="color:#737373;font-size:14px;margin:0 0 32px;line-height:1.7">
         Laisser un avis ne prend que 2 minutes — et en remerciement, vous recevrez un code de <strong>-25 € sur votre prochain filet</strong>.
       </p>
 
-      <a href="${link}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:16px 32px;font-size:13px;letter-spacing:.05em;margin-bottom:32px">
+      <a href="${esc(link)}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:16px 32px;font-size:13px;letter-spacing:.05em;margin-bottom:32px">
         Donner mon avis →
       </a>
 
       <p style="font-size:12px;color:#a3a3a3;margin:0">
-        Commande ${orderNumber} · Ce lien est personnel et à usage unique.
+        Commande ${esc(orderNumber)} · Ce lien est personnel et à usage unique.
       </p>
     </div>
     <div style="padding:20px 40px">
@@ -66,8 +68,7 @@ function reviewEmail({ firstName, orderNumber, token, round }: {
 
 export async function GET(req: Request) {
   // Sécurité : vérifier le header Vercel Cron
-  const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCron(req)) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 

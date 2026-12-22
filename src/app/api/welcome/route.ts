@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { insertUniquePromoCode, generatePromoCode } from "@/lib/prices";
 import { alertAdmin } from "@/lib/alert";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,10 @@ function supabaseAdmin() {
   );
 }
 
+function cleanName(value: unknown): string {
+  return String(value ?? "").normalize("NFC").replace(/[^\p{L}\p{M}' -]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+}
+
 function generateReferralCode(firstName: string): string {
   const clean = firstName.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6);
   return `${clean}-${generatePromoCode("").slice(1, 5)}`;
@@ -22,8 +27,15 @@ function generateReferralCode(firstName: string): string {
 
 export async function POST(req: Request) {
   try {
-    const { firstName, lastName, phone, userId, referralCode } = await req.json();
+    const body = await req.json();
+    const userId = typeof body.userId === "string" ? body.userId : "";
     if (!userId) return NextResponse.json({ error: "Compte manquant" }, { status: 400 });
+    // Champs libres nettoyés : un prénom ne contient ni lien, ni balise, ni chiffre.
+    // (L'e-mail part avant la confirmation de l'adresse : il ne doit rien pouvoir transporter.)
+    const firstName = cleanName(body.firstName);
+    const lastName = cleanName(body.lastName);
+    const phone = String(body.phone ?? "").replace(/[^0-9+ ().-]/g, "").slice(0, 25);
+    const referralCode = typeof body.referralCode === "string" ? body.referralCode.trim().toUpperCase().slice(0, 30) : "";
 
     const supabase = supabaseAdmin();
 
@@ -66,9 +78,14 @@ export async function POST(req: Request) {
       });
     }
 
-    // Générer code parrainage -20% si applicable
+    // Générer code parrainage -20% si applicable : le code doit appartenir à un autre client
     let parrainCode: string | null = null;
-    if (referralCode && userId) {
+    let validReferral = false;
+    if (referralCode) {
+      const { data: referrer } = await supabase.from("profiles").select("id").eq("referral_code", referralCode).maybeSingle();
+      validReferral = !!referrer && referrer.id !== userId;
+    }
+    if (validReferral) {
       parrainCode = await insertUniquePromoCode(supabase, "PARRAIN", "percent", 20);
       await supabase.from("user_promotions").insert({
         user_id: userId,
@@ -105,7 +122,7 @@ function welcomeEmail({ firstName, welcomeCode }: { firstName: string; welcomeCo
       <p style="color:#fafaf9;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0">Elekka — Bienvenue</p>
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
-      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bienvenue, ${firstName}.</h2>
+      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bienvenue, ${esc(firstName)}.</h2>
       <p style="color:#737373;font-size:14px;margin:0 0 32px;line-height:1.7">
         Votre compte Elekka est créé. Pour vous accueillir, voici un code de réduction de <strong>−15 %</strong> sur votre première commande.
       </p>

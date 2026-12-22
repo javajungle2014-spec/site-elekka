@@ -4,6 +4,7 @@ import { BRIDLE_COMPONENTS, isBridle } from "@/lib/bridle-components";
 import { alertAdmin } from "@/lib/alert";
 import { SITE_URL, CONTACT_EMAIL } from "@/lib/site";
 import { internalHeaders } from "@/lib/server-auth";
+import { esc } from "@/lib/prices";
 
 // Slugs dont la taille n'est pas stockée (size = "" en base)
 const NO_SIZE_SLUGS = new Set(["enrenement-1", "enrenement-2", "renes-1", "renes-2"]);
@@ -167,8 +168,8 @@ function confirmationEmail({ orderNumber, items, address, totalEUR }: {
   const rows = items.map((i) => `
     <tr>
       <td style="padding:12px 0;border-bottom:1px solid #e5e5e5;font-size:14px;line-height:1.5">
-        ${i.name}<br>
-        <span style="font-size:12px;color:#737373">${i.colourLabel} · Taille ${i.size} · Qté ${i.quantity}</span>
+        ${esc(i.name)}<br>
+        <span style="font-size:12px;color:#737373">${esc(i.colourLabel)} · Taille ${esc(i.size)} · Qté ${i.quantity}</span>
       </td>
       <td style="padding:12px 0;border-bottom:1px solid #e5e5e5;font-size:14px;text-align:right;font-family:monospace">
         ${(i.priceEUR * i.quantity).toFixed(2)} €
@@ -181,10 +182,10 @@ function confirmationEmail({ orderNumber, items, address, totalEUR }: {
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
       <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 6px">Numéro de commande</p>
-      <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 32px">${orderNumber}</p>
+      <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 32px">${esc(orderNumber)}</p>
 
       <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Merci pour votre commande.</h2>
-      <p style="color:#737373;font-size:14px;margin:0 0 32px">Bonjour ${address.firstName}, votre commande est confirmée et en cours de préparation.</p>
+      <p style="color:#737373;font-size:14px;margin:0 0 32px">Bonjour ${esc(address.firstName)}, votre commande est confirmée et en cours de préparation.</p>
 
       <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 12px">Articles commandés</p>
       <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
@@ -198,16 +199,16 @@ function confirmationEmail({ orderNumber, items, address, totalEUR }: {
       <div style="background:#f2f1ef;padding:20px;margin-bottom:32px">
         <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 10px">Adresse de livraison</p>
         <p style="font-size:14px;line-height:1.7;margin:0">
-          ${address.firstName} ${address.lastName}<br>
-          ${address.line1}${address.line2 ? "<br>" + address.line2 : ""}<br>
-          ${address.postalCode} ${address.city}<br>
-          ${address.country}
+          ${esc(address.firstName)} ${esc(address.lastName)}<br>
+          ${esc(address.line1)}${address.line2 ? "<br>" + esc(address.line2) : ""}<br>
+          ${esc(address.postalCode)} ${esc(address.city)}<br>
+          ${esc(address.country)}
         </p>
       </div>
 
       <p style="font-size:14px;color:#737373;line-height:1.7;margin:0">
         Vous recevrez un email avec votre numéro de suivi dès l'expédition.<br>
-        Pour toute question, mentionnez le numéro <strong>${orderNumber}</strong> : <a href="mailto:elekka.sellier@gmail.com" style="color:#0a0a0a">elekka.sellier@gmail.com</a>
+        Pour toute question, mentionnez le numéro <strong>${esc(orderNumber)}</strong> : <a href="mailto:elekka.sellier@gmail.com" style="color:#0a0a0a">elekka.sellier@gmail.com</a>
       </p>
     </div>
     <div style="padding:20px 40px">
@@ -222,7 +223,7 @@ function notificationEmail({ orderNumber, items, address, totalEUR }: {
   const rows = items.map((i) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-size:14px">
-        ${i.name} — ${i.colourLabel} · ${i.size} · ×${i.quantity}
+        ${esc(i.name)} — ${esc(i.colourLabel)} · ${esc(i.size)} · ×${i.quantity}
       </td>
       <td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-size:14px;text-align:right;font-family:monospace">
         ${(i.priceEUR * i.quantity).toFixed(2)} €
@@ -235,26 +236,26 @@ function notificationEmail({ orderNumber, items, address, totalEUR }: {
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
       <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 6px">Numéro de commande</p>
-      <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 24px">${orderNumber}</p>
+      <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 24px">${esc(orderNumber)}</p>
 
-      <h2 style="font-size:20px;font-weight:700;margin:0 0 24px">${address.firstName} ${address.lastName} — ${totalEUR.toFixed(2)} €</h2>
+      <h2 style="font-size:20px;font-weight:700;margin:0 0 24px">${esc(address.firstName)} ${esc(address.lastName)} — ${totalEUR.toFixed(2)} €</h2>
       <table style="width:100%;border-collapse:collapse;margin-bottom:28px">${rows}</table>
 
       <div style="margin-bottom:20px">
         <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 8px">Livraison</p>
         <p style="font-size:14px;line-height:1.7;margin:0">
-          ${address.firstName} ${address.lastName}<br>
-          ${address.line1}${address.line2 ? "<br>" + address.line2 : ""}<br>
-          ${address.postalCode} ${address.city}, ${address.country}
+          ${esc(address.firstName)} ${esc(address.lastName)}<br>
+          ${esc(address.line1)}${address.line2 ? "<br>" + esc(address.line2) : ""}<br>
+          ${esc(address.postalCode)} ${esc(address.city)}, ${esc(address.country)}
         </p>
       </div>
 
       <div style="margin-bottom:32px">
         <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 8px">Contact client</p>
-        <p style="font-size:14px;margin:0"><a href="mailto:${address.email}" style="color:#0a0a0a">${address.email}</a></p>
+        <p style="font-size:14px;margin:0"><a href="mailto:${esc(address.email)}" style="color:#0a0a0a">${esc(address.email)}</a></p>
       </div>
 
-      <a href="mailto:${address.email}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:14px 28px;font-size:13px;letter-spacing:.05em">
+      <a href="mailto:${esc(address.email)}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:14px 28px;font-size:13px;letter-spacing:.05em">
         Répondre au client
       </a>
     </div>

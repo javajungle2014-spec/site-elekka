@@ -73,3 +73,8 @@ export function escapeHtml(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+/** Texte quelconque (client, base, formulaire) prêt à insérer dans du HTML. */
+export function esc(value: unknown): string {
+  return escapeHtml(String(value ?? ""));
+}

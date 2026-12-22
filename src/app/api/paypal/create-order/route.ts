@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { priceCart } from "@/lib/checkout-pricing";
 import { SITE_URL } from "@/lib/site";
+import { userFromRequest } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,14 +30,20 @@ async function getAccessToken(): Promise<string> {
 
 export async function POST(req: Request) {
   try {
-    const { items, address, userId, promoCode, referralCode } = await req.json();
+    const { items, address, promoCode, referralCode } = await req.json();
+    // Le compte client vient de la session (jeton envoyé par le navigateur), jamais d'un identifiant libre
+    const user = await userFromRequest(req);
+    const userId = user?.id ?? null;
+    if (!address?.email || !address?.firstName || !address?.lastName) {
+      return NextResponse.json({ error: "Adresse incomplète" }, { status: 400 });
+    }
 
     if (!items?.length) {
       return NextResponse.json({ error: "Panier vide" }, { status: 400 });
     }
 
     // Prix et réductions recalculés côté serveur (le montant envoyé par le navigateur est ignoré)
-    const cart = await priceCart({ items, promoCode, referralCode, userId });
+    const cart = await priceCart({ items, promoCode, referralCode, userId, shipping: address });
     const validatedItems = cart.items;
 
     // Vérification stock avant création order PayPal

@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { insertUniquePromoCode } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { isInternal } from "@/lib/server-auth";
+import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ function thanksEmail({ firstName, code }: { firstName: string; code: string }) {
       <p style="color:#fafaf9;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0">Elekka — Merci pour votre avis</p>
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
-      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Merci, ${firstName}.</h2>
+      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Merci, ${esc(firstName)}.</h2>
       <p style="color:#737373;font-size:14px;margin:0 0 32px;line-height:1.7">
         Votre avis nous aide à nous améliorer et aide d'autres cavaliers à faire leur choix. Pour vous remercier, voici <strong>25 € de réduction</strong> sur votre prochain filet Elekka.
       </p>

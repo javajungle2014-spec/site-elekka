@@ -61,6 +61,7 @@ export default function CheckoutPage() {
     code: "", status: "idle", discountEUR: 0, label: "", error: "",
   });
   const [referral, setReferral] = useState<{ code: string; discountPercent: number; label: string } | null>(null);
+  const [referralNote, setReferralNote] = useState<string | null>(null);
 
   const referralDiscount = referral ? Math.round(totalPrice * referral.discountPercent / 100 * 100) / 100 : 0;
   // Limiter la réduction combinée à 100% du total (jamais de commande gratuite involontaire)
@@ -88,15 +89,19 @@ export default function CheckoutPage() {
       code = stored; // rétrocompatibilité anciens codes non-JSON
     }
     const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      const token = data.session?.access_token;
       const res = await fetch("/api/referral/validate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ referralCode: code, currentUserId: data.user?.id ?? null }),
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ referralCode: code }),
       });
       const json = await res.json();
       if (json.valid) {
         setReferral({ code, discountPercent: json.discountPercent, label: json.label });
+      } else if (json.needsLogin) {
+        // Code conservé : la réduction s'appliquera une fois connecté
+        setReferralNote(json.error);
       } else {
         localStorage.removeItem("referral_code");
       }
@@ -200,12 +205,13 @@ export default function CheckoutPage() {
     saveAddressToProfile();
     try {
       const supabase = createClient();
-      const { data } = await supabase.auth.getUser();
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
       const res = await fetch("/api/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
-          items, address, userId: data.user?.id ?? null,
+          items, address,
           promoCode: promo.status === "valid" ? promo.code : null,
           discountEUR: promo.discountEUR + referralDiscount,
           referralCode: referral?.code ?? null,
@@ -404,6 +410,14 @@ export default function CheckoutPage() {
                       <span className="text-sm font-medium text-green-600">Parrainage</span>
                     </div>
                     <span className="font-mono text-sm text-green-600">{referral.label}</span>
+                  </div>
+                )}
+                {!referral && referralNote && (
+                  <div className="border-t border-line pt-4 flex items-center gap-2">
+                    <Tag size={13} className="text-muted" />
+                    <span className="text-sm text-muted">
+                      {referralNote} : <Link href="/compte" className="underline hover:text-ink">se connecter</Link>
+                    </span>
                   </div>
                 )}
 

@@ -1,15 +1,12 @@
 import { notFound } from "next/navigation";
+import { hasAdminPageSession } from "@/lib/admin-page-auth";
 import { SITE_URL } from "@/lib/site";
+import { esc } from "@/lib/prices";
 
 export const dynamic = "force-dynamic";
 
-export default async function PreviewGiftEmail({
-  searchParams,
-}: {
-  searchParams: Promise<{ pwd?: string }>;
-}) {
-  const { pwd } = await searchParams;
-  if (pwd !== process.env.ADMIN_PASSWORD) return notFound();
+export default async function PreviewGiftEmail() {
+  if (!(await hasAdminPageSession())) return notFound();
 
   const html = giftEmail({
     firstName: "Marie",
@@ -48,16 +45,16 @@ export function giftEmail({
 
   <!-- Corps -->
   <div style="padding:40px;border:1px solid #e5e5e5;border-top:none;background:#fff">
-    <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Merci, ${firstName}.</h2>
+    <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Merci, ${esc(firstName)}.</h2>
     <p style="color:#737373;font-size:14px;line-height:1.7;margin:0 0 32px">
-      Nous souhaitons vous remercier pour votre confiance. En témoignage de notre gratitude, voici un bon d'achat de <strong>${amountEUR} €</strong> à utiliser sur votre prochaine commande.
+      Nous souhaitons vous remercier pour votre confiance. En témoignage de notre gratitude, voici un bon d'achat de <strong>${esc(amountEUR)} €</strong> à utiliser sur votre prochaine commande.
     </p>
 
     <!-- Code cadeau -->
     <div style="background:#f2f1ef;padding:28px;text-align:center;margin-bottom:32px">
       <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 14px">Votre bon d'achat</p>
-      <p style="font-size:32px;font-weight:700;font-family:monospace;letter-spacing:.08em;margin:0 0 12px">${code}</p>
-      <p style="font-size:13px;color:#737373;margin:0">−${amountEUR} € · Valable une fois · À saisir au moment du paiement</p>
+      <p style="font-size:32px;font-weight:700;font-family:monospace;letter-spacing:.08em;margin:0 0 12px">${esc(code)}</p>
+      <p style="font-size:13px;color:#737373;margin:0">−${esc(amountEUR)} € · Valable une fois · À saisir au moment du paiement</p>
     </div>
 
     <!-- CTA -->

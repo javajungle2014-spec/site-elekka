@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isCron } from "@/lib/server-auth";
 import { createClient } from "@supabase/supabase-js";
 import { alertAdmin } from "@/lib/alert";
 
@@ -21,8 +22,7 @@ function daysAgo(n: number): string {
 }
 
 export async function GET(req: Request) {
-  const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCron(req)) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 

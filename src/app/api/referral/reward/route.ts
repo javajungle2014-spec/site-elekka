@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { insertUniquePromoCode } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { isInternal } from "@/lib/server-auth";
+import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,7 +92,7 @@ function rewardEmail({ firstName, code }: { firstName: string; code: string }) {
       <p style="color:#fafaf9;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0">Elekka — Merci pour votre parrainage</p>
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
-      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bonne nouvelle, ${firstName}.</h2>
+      <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Bonne nouvelle, ${esc(firstName)}.</h2>
       <p style="color:#737373;font-size:14px;margin:0 0 32px;line-height:1.7">
         L'un de vos filleuls vient de passer sa première commande chez Elekka. Merci de nous faire confiance et de parler de nous autour de vous.
         Voici votre récompense : <strong>-30 € sur votre prochain filet</strong>.

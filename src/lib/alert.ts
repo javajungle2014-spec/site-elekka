@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { esc } from "@/lib/prices";
 
 const ADMIN_EMAIL = "java.jungle2014@gmail.com";
 
@@ -7,7 +8,7 @@ export async function alertAdmin(subject: string, context: Record<string, unknow
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const rows = Object.entries(context)
-      .map(([k, v]) => `<tr><td style="padding:6px 12px;font-weight:600;color:#737373;white-space:nowrap">${k}</td><td style="padding:6px 12px;font-family:monospace;word-break:break-all">${String(v ?? "—")}</td></tr>`)
+      .map(([k, v]) => `<tr><td style="padding:6px 12px;font-weight:600;color:#737373;white-space:nowrap">${esc(k)}</td><td style="padding:6px 12px;font-family:monospace;word-break:break-all">${esc(String(v ?? "—"))}</td></tr>`)
       .join("");
 
     await resend.emails.send({
@@ -19,7 +20,7 @@ export async function alertAdmin(subject: string, context: Record<string, unknow
           <p style="color:#fff;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0">Elekka — Alerte système</p>
         </div>
         <div style="padding:32px;border:1px solid #e5e5e5;border-top:none">
-          <h2 style="font-size:20px;font-weight:700;margin:0 0 8px">${subject}</h2>
+          <h2 style="font-size:20px;font-weight:700;margin:0 0 8px">${esc(subject)}</h2>
           <p style="color:#737373;font-size:13px;margin:0 0 24px">${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}</p>
           <table style="width:100%;border-collapse:collapse;background:#f9f9f9;font-size:13px">${rows}</table>
         </div>

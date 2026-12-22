@@ -3,6 +3,7 @@ import { createOrderAndGetNumber, sendOrderEmails, incrementPromoUsage } from "@
 import { priceCart } from "@/lib/checkout-pricing";
 import type { OrderItem, OrderAddress } from "@/lib/order-emails";
 import { alertAdmin } from "@/lib/alert";
+import { userFromRequest } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,21 +32,26 @@ async function getAccessToken(): Promise<string> {
 
 export async function POST(req: Request) {
   try {
-    const { orderId, items, address, userId, promoCode, referralCode } = await req.json() as {
+    const { orderId, items, address, promoCode, referralCode } = await req.json() as {
       orderId: string;
       items: OrderItem[];
       address: OrderAddress;
-      userId: string | null;
       promoCode?: string;
       referralCode?: string;
     };
+    const user = await userFromRequest(req);
+    const userId = user?.id ?? null;
 
-    if (!orderId) {
-      return NextResponse.json({ error: "Order ID manquant" }, { status: 400 });
+    // Numéro PayPal : lettres et chiffres uniquement (il est inséré dans l'adresse appelée)
+    if (typeof orderId !== "string" || !/^[A-Z0-9]{8,40}$/i.test(orderId)) {
+      return NextResponse.json({ error: "Numéro de commande PayPal invalide" }, { status: 400 });
+    }
+    if (!address?.email || !address?.firstName || !address?.lastName) {
+      return NextResponse.json({ error: "Adresse incomplète" }, { status: 400 });
     }
 
     // Prix et réductions recalculés côté serveur
-    const cart = await priceCart({ items, promoCode, referralCode, userId });
+    const cart = await priceCart({ items, promoCode, referralCode, userId, shipping: address });
     const validatedItems: OrderItem[] = cart.items;
     const totalEUR = cart.totalEUR;
 

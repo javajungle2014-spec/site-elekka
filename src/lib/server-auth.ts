@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "crypto";
+import { timingSafeEqual, createHmac } from "crypto";
 import { createClient } from "@supabase/supabase-js";
 
 /* Contrôles d'accès côté serveur (routes /api). */
@@ -21,7 +21,53 @@ const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 8;
 const fails = new Map<string, { count: number; first: number }>();
 
+/* ── Session admin ──
+   Après une connexion réussie, le navigateur reçoit un cookie signé (httpOnly,
+   8 heures). Le mot de passe n'est plus conservé dans le navigateur ni placé
+   dans l'adresse des pages. Changer ADMIN_PASSWORD invalide toutes les sessions. */
+export const ADMIN_COOKIE = "elekka_admin";
+export const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+
+function sessionSignature(exp: string, secret: string): string {
+  return createHmac("sha256", `elekka-admin-session:${secret}`).update(exp).digest("hex");
+}
+
+export function createAdminSession(): string | null {
+  const secret = process.env.ADMIN_PASSWORD ?? "";
+  if (!secret) return null;
+  const exp = String(Date.now() + ADMIN_SESSION_SECONDS * 1000);
+  return `${exp}.${sessionSignature(exp, secret)}`;
+}
+
+export function isValidAdminSession(value: string | undefined | null): boolean {
+  const secret = process.env.ADMIN_PASSWORD ?? "";
+  if (!secret || !value) return false;
+  const [exp, sig] = value.split(".");
+  if (!exp || !sig || !/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
+  return safeEqual(sig, sessionSignature(exp, secret));
+}
+
+function cookieFromRequest(req: Request, name: string): string | null {
+  const header = req.headers.get("cookie") ?? "";
+  for (const part of header.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return decodeURIComponent(v.join("="));
+  }
+  return null;
+}
+
+/** Session admin valide (cookie) — sans compter d'essai. */
+export function hasAdminSession(req: Request): boolean {
+  return isValidAdminSession(cookieFromRequest(req, ADMIN_COOKIE));
+}
+
+/** Accès admin : session valide, ou mot de passe (limité en nombre d'essais). */
 export function checkAdmin(req: Request): boolean {
+  if (hasAdminSession(req)) return true;
+  return checkAdminPassword(req);
+}
+
+export function checkAdminPassword(req: Request): boolean {
   const secret = process.env.ADMIN_PASSWORD ?? "";
   if (!secret) return false;
   const ip = clientIp(req);
@@ -49,6 +95,12 @@ const internalSecret = () => process.env.CRON_SECRET || process.env.SUPABASE_SER
 
 export function internalHeaders(): Record<string, string> {
   return { "Content-Type": "application/json", [INTERNAL_HEADER]: internalSecret() };
+}
+
+/** Tâches planifiées Vercel : refusé si CRON_SECRET n'est pas configuré. */
+export function isCron(req: Request): boolean {
+  const secret = process.env.CRON_SECRET ?? "";
+  return !!secret && safeEqual(req.headers.get("authorization") ?? "", `Bearer ${secret}`);
 }
 
 export function isInternal(req: Request): boolean {

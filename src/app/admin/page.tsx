@@ -115,7 +115,6 @@ function OrderDetail({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${password}`,
       },
       body: JSON.stringify({ orderId: order.id, status, trackingNumber: tracking, carrier }),
     });
@@ -143,7 +142,7 @@ function OrderDetail({
             <CaretLeft size={14} /> Toutes les commandes
           </button>
           <a
-            href={`/admin/facture/${order.id}?pwd=${encodeURIComponent(password)}`}
+            href={`/admin/facture/${order.id}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-sm border border-line px-4 py-2 hover:border-ink hover:text-ink transition-colors"
@@ -304,7 +303,7 @@ function PromoCodesView({ password, onBack }: { password: string; onBack: () => 
   const [adding, setAdding] = useState(false);
 
   const load = () => {
-    fetch("/api/admin/promo-codes", { headers: { Authorization: `Bearer ${password}` } })
+    fetch("/api/admin/promo-codes")
       .then(r => r.json())
       .then(d => { setCodes(d.codes ?? []); setLoading(false); });
   };
@@ -316,7 +315,7 @@ function PromoCodesView({ password, onBack }: { password: string; onBack: () => 
     setAdding(true);
     await fetch("/api/admin/promo-codes", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "create", code: newCode, discount_type: newType, discount_value: newValue, max_uses: newMaxUses }),
     });
     setNewCode(""); setNewValue(""); setNewMaxUses("1"); setAdding(false);
@@ -326,7 +325,7 @@ function PromoCodesView({ password, onBack }: { password: string; onBack: () => 
   async function handleToggle(id: number, active: boolean) {
     await fetch("/api/admin/promo-codes", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "toggle", id, active: !active }),
     });
     setCodes(prev => prev.map(c => c.id === id ? { ...c, active: !active } : c));
@@ -336,7 +335,7 @@ function PromoCodesView({ password, onBack }: { password: string; onBack: () => 
     if (!confirm("Supprimer ce code ?")) return;
     await fetch("/api/admin/promo-codes", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete", id }),
     });
     setCodes(prev => prev.filter(c => c.id !== id));
@@ -437,12 +436,12 @@ function StatsView({ password, onBack }: { password: string; onBack: () => void 
   const [critical, setCritical] = useState<CriticalStock[]>([]);
 
   useEffect(() => {
-    fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${password}` } })
+    fetch("/api/admin/stats")
       .then((r) => r.json())
       .then(setStats);
 
     // Charger les stocks critiques depuis l'API stock
-    fetch("/api/admin/stock", { headers: { Authorization: `Bearer ${password}` } })
+    fetch("/api/admin/stock")
       .then((r) => r.json())
       .then((d) => {
         const alerts: CriticalStock[] = [];
@@ -614,7 +613,7 @@ function QuantityControl({ variant, password, onUpdate }: {
     setSaving(true);
     await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "update-variant", variantId: variant.id, quantity: newQty }),
     });
     setQty(newQty);
@@ -653,7 +652,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
   const [newVariantQty, setNewVariantQty] = useState("0");
 
   useEffect(() => {
-    fetch("/api/admin/stock", { headers: { Authorization: `Bearer ${password}` } })
+    fetch("/api/admin/stock")
       .then((r) => r.json())
       .then((d) => { setCategories(d.categories ?? []); setLoading(false); });
   }, [password]);
@@ -662,7 +661,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!newCatName.trim()) return;
     const res = await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "add-category", name: newCatName.trim() }),
     });
     const json = await res.json();
@@ -676,7 +675,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!newModelName.trim()) return;
     const res = await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "add-model", categoryId, name: newModelName.trim(), slug: newModelSlug.trim() || null }),
     });
     const json = await res.json();
@@ -693,7 +692,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!newVariantColour.trim() || !newVariantSize.trim()) return;
     const res = await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "add-variant", modelId, colour: newVariantColour.trim(), size: newVariantSize.trim(), quantity: parseInt(newVariantQty) || 0 }),
     });
     const json = await res.json();
@@ -718,7 +717,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!confirm("Supprimer cette variante ?")) return;
     await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete-variant", variantId }),
     });
     setCategories((prev) => prev.map((c) => c.id === categoryId ? {
@@ -732,7 +731,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!confirm("Supprimer ce modèle et toutes ses variantes ?")) return;
     await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete-model", modelId }),
     });
     setCategories((prev) => prev.map((c) => c.id === categoryId ? {
@@ -744,7 +743,7 @@ function StockView({ password, onBack }: { password: string; onBack: () => void 
     if (!confirm("Supprimer cette catégorie et tous ses modèles ?")) return;
     await fetch("/api/admin/stock", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete-category", categoryId }),
     });
     setCategories((prev) => prev.filter((c) => c.id !== categoryId));
@@ -906,8 +905,7 @@ function ExportButton({ password }: { password: string }) {
     const a = document.createElement("a");
     a.href = url;
     a.setAttribute("download", `elekka-commandes-${month}.csv`);
-    a.setAttribute("data-auth", password);
-    fetch(url, { headers: { Authorization: `Bearer ${password}` } })
+    fetch(url)
       .then((res) => res.blob())
       .then((blob) => {
         const blobUrl = URL.createObjectURL(blob);
@@ -1075,17 +1073,17 @@ function ReviewsView({ password, onBack }: { password: string; onBack: () => voi
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/admin/reviews", { headers: { Authorization: `Bearer ${password}` } })
+    fetch("/api/admin/reviews")
       .then(r => r.json()).then(d => { setReviews(d.reviews ?? []); setLoading(false); });
   }, [password]);
 
   async function toggle(id: number, active: boolean) {
-    await fetch("/api/admin/reviews", { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` }, body: JSON.stringify({ id, active }) });
+    await fetch("/api/admin/reviews", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) });
     setReviews(prev => prev.map(r => r.id === id ? { ...r, active } : r));
   }
 
   async function remove(id: number) {
-    await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` }, body: JSON.stringify({ id }) });
+    await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     setReviews(prev => prev.filter(r => r.id !== id));
   }
 
@@ -1135,14 +1133,14 @@ export default function AdminPage() {
   const [showReviews, setShowReviews] = useState(false);
   const [authError, setAuthError] = useState(false);
 
-  const loadOrders = useCallback(async (pwd: string) => {
-    const res = await fetch("/api/admin/orders", {
-      headers: { Authorization: `Bearer ${pwd}` },
-    });
+  // Connexion : le mot de passe sert une seule fois à ouvrir une session (cookie
+  // httpOnly de 8 h). Il n'est ni conservé dans le navigateur ni mis dans une adresse.
+  // Les appels /api/admin sont ensuite authentifiés par ce cookie ; la valeur
+  // « session » ci-dessous n'est qu'un marqueur d'état, pas un secret.
+  const loadOrders = useCallback(async () => {
+    const res = await fetch("/api/admin/orders");
     if (res.status === 401) {
-      setAuthError(true);
       setPassword(null);
-      sessionStorage.removeItem("admin_pwd");
       return;
     }
     const json = await res.json();
@@ -1150,30 +1148,31 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    const saved = sessionStorage.getItem("admin_pwd");
-    if (saved) {
-      setPassword(saved);
-      loadOrders(saved);
-    }
+    sessionStorage.removeItem("admin_pwd"); // ancien stockage du mot de passe
+    fetch("/api/admin/session").then((res) => {
+      if (res.ok) {
+        setPassword("session");
+        loadOrders();
+      }
+    });
   }, [loadOrders]);
 
   async function handleLogin(pwd: string) {
-    const res = await fetch("/api/admin/orders", {
+    const res = await fetch("/api/admin/session", {
+      method: "POST",
       headers: { Authorization: `Bearer ${pwd}` },
     });
-    if (res.status === 401) {
+    if (!res.ok) {
       setAuthError(true);
       return;
     }
     setAuthError(false);
-    sessionStorage.setItem("admin_pwd", pwd);
-    setPassword(pwd);
-    const json = await res.json();
-    setOrders(json.orders ?? []);
+    setPassword("session");
+    await loadOrders();
   }
 
   function handleLogout() {
-    sessionStorage.removeItem("admin_pwd");
+    fetch("/api/admin/session", { method: "DELETE" });
     setPassword(null);
     setOrders([]);
     setSelected(null);

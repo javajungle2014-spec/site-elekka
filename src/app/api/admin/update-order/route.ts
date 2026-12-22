@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { alertAdmin } from "@/lib/alert";
 import { SITE_URL, CONTACT_EMAIL } from "@/lib/site";
+import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -183,20 +184,20 @@ function shippingEmail({ orderNumber, firstName, trackingNumber, carrier, addres
     </div>
     <div style="padding:40px;border:1px solid #e5e5e5;border-top:none">
       <h2 style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px">Votre commande est expédiée.</h2>
-      <p style="color:#737373;font-size:14px;margin:0 0 32px">Bonjour ${firstName}, votre commande ${orderNumber} est en chemin.</p>
+      <p style="color:#737373;font-size:14px;margin:0 0 32px">Bonjour ${esc(firstName)}, votre commande ${esc(orderNumber)} est en chemin.</p>
 
       <div style="background:#f2f1ef;padding:24px;margin-bottom:32px">
         <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 10px">Numéro de suivi</p>
-        <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 8px">${trackingNumber}</p>
-        ${carrierLabel ? `<p style="font-size:13px;color:#737373;margin:0 0 4px">Transporteur : ${carrierLabel}</p>` : ""}
-        ${deliveryRange ? `<p style="font-size:13px;color:#737373;margin:0 0 16px">Livraison estimée : ${deliveryRange}</p>` : ""}
-        ${trackingUrl ? `<a href="${trackingUrl}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:12px 24px;font-size:13px;font-weight:600;letter-spacing:.04em">Suivre mon colis →</a>` : ""}
+        <p style="font-size:20px;font-weight:700;font-family:monospace;margin:0 0 8px">${esc(trackingNumber)}</p>
+        ${carrierLabel ? `<p style="font-size:13px;color:#737373;margin:0 0 4px">Transporteur : ${esc(carrierLabel)}</p>` : ""}
+        ${deliveryRange ? `<p style="font-size:13px;color:#737373;margin:0 0 16px">Livraison estimée : ${esc(deliveryRange)}</p>` : ""}
+        ${trackingUrl ? `<a href="${esc(trackingUrl)}" style="display:inline-block;background:#0a0a0a;color:#fafaf9;text-decoration:none;padding:12px 24px;font-size:13px;font-weight:600;letter-spacing:.04em">Suivre mon colis →</a>` : ""}
       </div>
 
       <div style="border:1px solid #e5e5e5;padding:24px;margin-bottom:32px">
         <p style="font-size:13px;font-weight:700;margin:0 0 8px">Suivre votre commande sur elekka-equestrian.fr</p>
         <p style="font-size:13px;color:#737373;line-height:1.7;margin:0 0 16px">
-          Créez un compte Elekka et renseignez votre numéro de commande <strong>${orderNumber}</strong> pour retrouver l'état et le suivi de votre colis directement sur notre site.
+          Créez un compte Elekka et renseignez votre numéro de commande <strong>${esc(orderNumber)}</strong> pour retrouver l'état et le suivi de votre colis directement sur notre site.
         </p>
         <a href="${SITE_URL}/compte" style="display:inline-block;border:1px solid #0a0a0a;color:#0a0a0a;text-decoration:none;padding:10px 20px;font-size:13px;font-weight:600;letter-spacing:.04em">Créer mon compte →</a>
       </div>
@@ -204,9 +205,9 @@ function shippingEmail({ orderNumber, firstName, trackingNumber, carrier, addres
       <div style="margin-bottom:32px">
         <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#737373;margin:0 0 10px">Adresse de livraison</p>
         <p style="font-size:14px;line-height:1.7;margin:0;color:#737373">
-          ${address.line1}${address.line2 ? "<br>" + address.line2 : ""}<br>
-          ${address.postalCode} ${address.city}<br>
-          ${address.country}
+          ${esc(address.line1)}${address.line2 ? "<br>" + esc(address.line2) : ""}<br>
+          ${esc(address.postalCode)} ${esc(address.city)}<br>
+          ${esc(address.country)}
         </p>
       </div>
 

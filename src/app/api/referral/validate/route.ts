@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { userFromRequest } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,9 @@ function supabaseAdmin() {
 
 export async function POST(req: Request) {
   try {
-    const { referralCode, currentUserId } = await req.json();
+    const { referralCode } = await req.json();
+    const user = await userFromRequest(req);
+    const currentUserId = user?.id ?? null;
 
     if (!referralCode?.trim()) {
       return NextResponse.json({ valid: false, error: "Code manquant" });
@@ -35,12 +38,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ valid: false, error: "Vous ne pouvez pas utiliser votre propre code" });
     }
 
+    // Réduction de parrainage réservée aux clients connectés (vérifiée aussi au paiement)
+    if (!currentUserId) {
+      return NextResponse.json({ valid: false, needsLogin: true, error: "Connectez-vous pour profiter de la réduction de parrainage" });
+    }
+    const { count } = await supabase
+      .from("orders").select("id", { count: "exact", head: true }).eq("user_id", currentUserId);
+    if ((count ?? 0) > 0) {
+      return NextResponse.json({ valid: false, error: "Le parrainage s'applique à la première commande" });
+    }
+
     return NextResponse.json({
       valid: true,
       discountEUR: 0,
       discountPercent: 20,
       label: "-20 %",
-      referrerName: data.first_name,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";

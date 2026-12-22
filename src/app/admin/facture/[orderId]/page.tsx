@@ -1,6 +1,8 @@
 import { LEGAL } from "@/lib/site";
 import { notFound } from "next/navigation";
+import { hasAdminPageSession } from "@/lib/admin-page-auth";
 import { createClient } from "@supabase/supabase-js";
+import { esc } from "@/lib/prices";
 
 export const dynamic = "force-dynamic";
 
@@ -41,15 +43,12 @@ function formatEUR(n: number) {
 
 export default async function FacturePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ orderId: string }>;
-  searchParams: Promise<{ pwd?: string }>;
 }) {
   const { orderId } = await params;
-  const { pwd } = await searchParams;
 
-  if (pwd !== process.env.ADMIN_PASSWORD) return notFound();
+  if (!(await hasAdminPageSession())) return notFound();
 
   const supabase = supabaseAdmin();
   const { data: order } = await supabase
@@ -74,8 +73,8 @@ export default async function FacturePage({
 
   const rows = (o.items ?? []).map((item: OrderItem) => `
     <tr>
-      <td class="td-left">${item.name}<br><span class="meta">${item.colourLabel}${item.size ? ` · Taille ${item.size}` : ""}</span></td>
-      <td class="td-right">${item.qty}</td>
+      <td class="td-left">${esc(item.name)}<br><span class="meta">${esc(item.colourLabel)}${item.size ? ` · Taille ${esc(item.size)}` : ""}</span></td>
+      <td class="td-right">${esc(item.qty)}</td>
       <td class="td-right">${formatEUR(item.priceEUR)}</td>
       <td class="td-right">${formatEUR(item.priceEUR * item.qty)}</td>
     </tr>`).join("");
@@ -85,7 +84,7 @@ export default async function FacturePage({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Facture ${invoiceNumber}</title>
+  <title>Facture ${esc(invoiceNumber)}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -304,7 +303,7 @@ export default async function FacturePage({
       </div>
       <div class="invoice-meta">
         <div class="invoice-title">Facture</div>
-        <div class="invoice-number">${invoiceNumber}</div>
+        <div class="invoice-number">${esc(invoiceNumber)}</div>
         <div class="invoice-date">${invoiceDate}</div>
       </div>
     </div>
@@ -324,11 +323,11 @@ export default async function FacturePage({
       </div>
       <div>
         <div class="party-label">Facturé à</div>
-        <div class="party-name">${addr.firstName} ${addr.lastName}</div>
+        <div class="party-name">${esc(addr.firstName)} ${esc(addr.lastName)}</div>
         <div class="party-line">
-          ${addr.line1}${addr.line2 ? `<br>${addr.line2}` : ""}<br>
-          ${addr.postalCode} ${addr.city}<br>
-          ${addr.country}${addr.email ? `<br>${addr.email}` : ""}
+          ${esc(addr.line1)}${addr.line2 ? `<br>${esc(addr.line2)}` : ""}<br>
+          ${esc(addr.postalCode)} ${esc(addr.city)}<br>
+          ${esc(addr.country)}${addr.email ? `<br>${esc(addr.email)}` : ""}
         </div>
       </div>
     </div>
@@ -371,7 +370,7 @@ export default async function FacturePage({
     <!-- Footer -->
     <div class="footer">
       TVA non applicable, art. 293 B du CGI · Paiement reçu le ${invoiceDate}<br>
-      Référence commande : ${o.order_number} · Facture n° ${invoiceNumber}
+      Référence commande : ${esc(o.order_number)} · Facture n° ${esc(invoiceNumber)}
     </div>
 
   </div>

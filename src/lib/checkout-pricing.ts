@@ -47,9 +47,9 @@ export function validateItems<T extends IncomingItem>(items: T[]) {
     }
     return {
       ...item,
-      name: String(item.name ?? ""),
-      colourLabel: String(item.colourLabel ?? ""),
-      size: String(item.size ?? ""),
+      name: String(item.name ?? "").slice(0, 150),
+      colourLabel: String(item.colourLabel ?? "").slice(0, 60),
+      size: String(item.size ?? "").slice(0, 20),
       priceEUR: serverPrice,
       quantity: qty,
     };
@@ -61,11 +61,15 @@ export async function priceCart<T extends IncomingItem>({
   promoCode,
   referralCode,
   userId,
+  shipping,
 }: {
   items: T[];
   promoCode?: string | null;
   referralCode?: string | null;
+  /** Identifiant du client connecté, lu dans sa session côté serveur (jamais dans la requête). */
   userId?: string | null;
+  /** Adresse de livraison saisie, pour écarter un parrainage de soi-même. */
+  shipping?: { email?: string; line1?: string; postalCode?: string } | null;
 }): Promise<PricedCart<T>> {
   const validated = validateItems(items);
   const subtotal = round2(validated.reduce((s, i) => s + i.priceEUR * i.quantity, 0));
@@ -91,17 +95,14 @@ export async function priceCart<T extends IncomingItem>({
     appliedPromo = data.code;
   }
 
-  // Code parrainage
+  // Code parrainage : réservé à un client connecté, pour sa première commande,
+  // qui n'est pas le parrain (ni par son compte, ni par son e-mail ou son adresse).
   let referralDiscount = 0;
   let appliedReferral: string | null = null;
   const ref = referralCode?.trim().toUpperCase();
-  if (ref) {
-    const { data } = await supabase
-      .from("profiles").select("id").eq("referral_code", ref).maybeSingle();
-    if (data && data.id !== userId) {
-      referralDiscount = round2((subtotal * REFERRAL_PERCENT) / 100);
-      appliedReferral = ref;
-    }
+  if (ref && userId && (await isReferralAllowed(supabase, ref, userId, shipping ?? null))) {
+    referralDiscount = round2((subtotal * REFERRAL_PERCENT) / 100);
+    appliedReferral = ref;
   }
 
   const discount = round2(Math.min(promoDiscount + referralDiscount, subtotal));
@@ -113,4 +114,34 @@ export async function priceCart<T extends IncomingItem>({
     promoCode: appliedPromo,
     referralCode: appliedReferral,
   };
+}
+
+const norm = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+async function isReferralAllowed(
+  supabase: ReturnType<typeof supabaseAdmin>,
+  ref: string,
+  userId: string,
+  shipping: { email?: string; line1?: string; postalCode?: string } | null,
+): Promise<boolean> {
+  const { data: referrer } = await supabase
+    .from("profiles").select("id, address_line1, postal_code").eq("referral_code", ref).maybeSingle();
+  if (!referrer || referrer.id === userId) return false;
+
+  // Première commande uniquement
+  const { count } = await supabase
+    .from("orders").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if ((count ?? 0) > 0) return false;
+
+  // Même e-mail ou même adresse que le parrain : refusé
+  const { data: auth } = await supabase.auth.admin.getUserById(referrer.id);
+  const referrerEmail = auth?.user?.email?.trim().toLowerCase();
+  if (referrerEmail && shipping?.email?.trim().toLowerCase() === referrerEmail) return false;
+  if (
+    norm(referrer.address_line1) && norm(referrer.postal_code) &&
+    norm(referrer.address_line1) === norm(shipping?.line1) &&
+    norm(referrer.postal_code) === norm(shipping?.postalCode)
+  ) return false;
+
+  return true;
 }

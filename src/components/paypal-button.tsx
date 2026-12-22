@@ -68,14 +68,14 @@ export function PayPalButton({ items, address, promoCode, discountEUR, referralC
 
         createOrder: async () => {
           const supabase = createClient();
-          const { data } = await supabase.auth.getUser();
+          const { data } = await supabase.auth.getSession();
+          const token = data.session?.access_token;
           const res = await fetch("/api/paypal/create-order", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
             body: JSON.stringify({
               items: itemsRef.current,
               address: addressRef.current,
-              userId: data.user?.id ?? null,
               promoCode: promoRef.current,
               discountEUR: discountRef.current,
               referralCode: referralRef.current ?? null,
@@ -88,15 +88,15 @@ export function PayPalButton({ items, address, promoCode, discountEUR, referralC
 
         onApprove: async (data: { orderID: string }) => {
           const supabase = createClient();
-          const { data: authData } = await supabase.auth.getUser();
+          const { data: authData } = await supabase.auth.getSession();
+          const token = authData.session?.access_token;
           const res = await fetch("/api/paypal/capture-order", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
             body: JSON.stringify({
               orderId: data.orderID,
               items: itemsRef.current,
               address: addressRef.current,
-              userId: authData.user?.id ?? null,
               discountEUR: discountRef.current,
               promoCode: promoRef.current,
               referralCode: referralRef.current ?? null,
