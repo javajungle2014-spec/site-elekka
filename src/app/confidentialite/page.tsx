@@ -65,7 +65,9 @@ export default function ConfidentialitePage() {
           <p>
             Conformément au RGPD, vous disposez d'un droit d'accès, de rectification,
             d'effacement, de portabilité et d'opposition concernant vos données personnelles.
-            Pour exercer ces droits, contactez-nous à{" "}
+            Vous pouvez supprimer votre compte à tout moment depuis votre espace client, rubrique
+            « Mon profil » ; les données de commande restent conservées 10 ans.
+            Pour exercer vos autres droits, contactez-nous à{" "}
             <a href="mailto:elekka.sellier@gmail.com" className="underline underline-offset-4">elekka.sellier@gmail.com</a>.
           </p>
           <p>

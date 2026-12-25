@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { createClient as createBrowserClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +36,23 @@ export async function POST(req: NextRequest) {
   const userId = await getUserId(req);
   if (!userId) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
-  const body = await req.json();
-  const { name, snapshot, total, code } = body;
+  const body = await req.json().catch(() => null);
+  const name = String(body?.name ?? "").trim().slice(0, 80);
+  const code = String(body?.code ?? "").slice(0, 500);
+  const total = Number(body?.total);
+  const snapshot = body?.snapshot;
+  // Un filet enregistré pèse environ 150 caractères : on refuse tout ce qui n'y ressemble pas
+  if (
+    !name || !Number.isFinite(total) || total < 0 || total > 10000 ||
+    !snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) || JSON.stringify(snapshot).length > 2000
+  ) {
+    return NextResponse.json({ error: "Filet invalide" }, { status: 400 });
+  }
+  const { count } = await adminClient()
+    .from("saved_bridles").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if ((count ?? 0) >= 50) {
+    return NextResponse.json({ error: "Vous avez atteint 50 filets enregistrés. Supprimez-en un pour continuer." }, { status: 400 });
+  }
 
   const { data, error } = await adminClient()
     .from("saved_bridles")

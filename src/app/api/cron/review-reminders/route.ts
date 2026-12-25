@@ -94,9 +94,11 @@ export async function GET(req: Request) {
       if (!email || !firstName) continue;
 
       const token = generateToken();
-      await supabase.from("review_tokens").insert({
+      const { error: tokenError } = await supabase.from("review_tokens").insert({
         token, order_id: order.id, email, first_name: firstName, order_number: order.order_number,
       });
+      // Pas d'e-mail si le lien n'est pas enregistré : le client recevrait un lien mort
+      if (tokenError) throw new Error(`lien d'avis non enregistré : ${tokenError.message}`);
 
       const { subject, html } = reviewEmail({ firstName, orderNumber: order.order_number, token, round: 1 });
       await resend.emails.send({ from: `Elekka <${CONTACT_EMAIL}>`, replyTo: "elekka.sellier@gmail.com", to: email, subject, html });
@@ -123,9 +125,11 @@ export async function GET(req: Request) {
       if (!email || !firstName) continue;
 
       const token = generateToken();
-      await supabase.from("review_tokens").insert({
+      const { error: tokenError } = await supabase.from("review_tokens").insert({
         token, order_id: order.id, email, first_name: firstName, order_number: order.order_number,
       });
+      // Pas d'e-mail si le lien n'est pas enregistré : le client recevrait un lien mort
+      if (tokenError) throw new Error(`lien d'avis non enregistré : ${tokenError.message}`);
 
       const { subject, html } = reviewEmail({ firstName, orderNumber: order.order_number, token, round: 2 });
       await resend.emails.send({ from: `Elekka <${CONTACT_EMAIL}>`, replyTo: "elekka.sellier@gmail.com", to: email, subject, html });

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
-import { insertUniquePromoCode } from "@/lib/prices";
+import { insertUniquePromoCode, promoValidUntil } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { isInternal } from "@/lib/server-auth";
+import { alertAdmin } from "@/lib/alert";
 import { esc } from "@/lib/prices";
 
 export const runtime = "nodejs";
@@ -47,11 +48,19 @@ export async function POST(req: Request) {
     if (!email) return NextResponse.json({ success: false });
 
     // Enregistrer le parrainage (reward_sent: false jusqu'à confirmation email)
-    const { data: referralRow } = await supabase.from("referrals").insert({
+    const { data: referralRow, error: referralError } = await supabase.from("referrals").insert({
       referrer_code: referralCode,
       referee_order_id: orderId ?? null,
       reward_sent: false,
     }).select("id").single();
+    // Sans trace du parrainage, pas de bon : évite d'en offrir deux pour la même commande
+    if (referralError || !referralRow) {
+      console.error("referral/reward:", referralError?.message);
+      await alertAdmin("Parrainage — récompense non enregistrée, à vérifier", {
+        code_parrain: referralCode, commande_id: orderId, erreur: referralError?.message ?? "inconnue",
+      });
+      return NextResponse.json({ success: false });
+    }
 
     const code = await insertUniquePromoCode(supabase, "PARRAIN", "fixed", 30, { product_restriction: "filets" });
 
@@ -62,6 +71,7 @@ export async function POST(req: Request) {
       label: "Récompense parrainage",
       discount_type: "eur",
       discount_value: 30,
+      valid_until: promoValidUntil(),
     });
 
     // Envoyer l'email au parrain

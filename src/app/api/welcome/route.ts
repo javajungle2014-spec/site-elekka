@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
-import { insertUniquePromoCode, generatePromoCode } from "@/lib/prices";
+import { insertUniquePromoCode, promoValidUntil, generatePromoCode } from "@/lib/prices";
 import { alertAdmin } from "@/lib/alert";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { esc } from "@/lib/prices";
@@ -75,6 +75,7 @@ export async function POST(req: Request) {
         label: "Cadeau de bienvenue",
         discount_type: "percent",
         discount_value: 15,
+        valid_until: promoValidUntil(),
       });
     }
 
@@ -93,6 +94,7 @@ export async function POST(req: Request) {
         label: "Offert par votre parrain",
         discount_type: "percent",
         discount_value: 20,
+        valid_until: promoValidUntil(),
       });
     }
 

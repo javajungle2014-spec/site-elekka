@@ -4,11 +4,19 @@ import { PIECES } from "./pieces";
 const PROMO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export function generatePromoCode(prefix: string): string {
-  let code = prefix + "-";
-  for (let i = 0; i < 6; i++) {
-    code += PROMO_CHARS[Math.floor(Math.random() * PROMO_CHARS.length)];
-  }
-  return code;
+  // Tirage cryptographique : un code ne peut pas être deviné à partir des précédents
+  // (32 caractères possibles, donc aucun biais avec le modulo)
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return prefix + "-" + Array.from(bytes, (b) => PROMO_CHARS[b % PROMO_CHARS.length]).join("");
+}
+
+/** Durée de validité des codes créés par le site. */
+const PROMO_VALID_DAYS = 90;
+
+export function promoValidUntil(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + PROMO_VALID_DAYS);
+  return d.toISOString();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,9 +34,6 @@ export async function insertUniquePromoCode(
     code = generatePromoCode(prefix);
   }
 
-  const validUntil = new Date();
-  validUntil.setDate(validUntil.getDate() + 90);
-
   const { error } = await supabase.from("promo_codes").insert({
     code,
     discount_type: discountType,
@@ -36,7 +41,7 @@ export async function insertUniquePromoCode(
     max_uses: 1,
     used_count: 0,
     active: true,
-    valid_until: validUntil.toISOString(),
+    valid_until: promoValidUntil(),
     ...extraFields,
   });
   if (error) throw new Error(`Erreur création code promo : ${error.message}`);

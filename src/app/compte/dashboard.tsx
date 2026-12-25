@@ -1000,6 +1000,75 @@ function EditField({
   );
 }
 
+function DeleteAccountBlock() {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleDelete(e: React.FormEvent) {
+    e.preventDefault();
+    if (text.trim().toUpperCase() !== "SUPPRIMER") return;
+    setLoading(true); setError("");
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/account/delete", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        body: JSON.stringify({ confirm: "SUPPRIMER" }),
+      });
+      const json = await res.json();
+      if (!res.ok) { setError(json.error ?? "La suppression n'a pas abouti."); setLoading(false); return; }
+      await supabase.auth.signOut({ scope: "local" });
+      window.location.href = "/";
+    } catch {
+      setError("La suppression n'a pas abouti. Merci de réessayer.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="border-t border-line pt-8">
+      <SectionTitle>Supprimer mon compte</SectionTitle>
+      {!open ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="press text-sm text-muted hover:text-ink underline underline-offset-4 transition-colors"
+        >
+          Supprimer mon compte
+        </button>
+      ) : (
+        <form onSubmit={handleDelete} className="space-y-6">
+          <p className="text-sm text-muted leading-relaxed">
+            Votre profil, vos favoris, vos filets enregistrés et vos codes de réduction seront supprimés
+            définitivement. Vos commandes sont conservées 10 ans, conformément aux obligations comptables.
+          </p>
+          <EditField label="Écrivez SUPPRIMER pour confirmer" value={text} onChange={setText} placeholder="SUPPRIMER" />
+          {error && <p className="text-xs text-red-500">{error}</p>}
+          <div className="flex items-center gap-4">
+            <button
+              type="submit"
+              disabled={loading || text.trim().toUpperCase() !== "SUPPRIMER"}
+              className="press bg-ink text-on-ink px-6 py-3.5 text-sm font-medium hover:bg-ink-soft transition-colors disabled:opacity-50"
+            >
+              {loading ? "Suppression…" : "Supprimer définitivement"}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setText(""); setError(""); }}
+              className="press text-sm text-muted hover:text-ink transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
 function ProfileTab({ userId, email, authFirstName }: { userId: string; email: string; authFirstName: string }) {
   const [profile, setProfile] = useState<Profile>({
     firstName: "", lastName: "", phone: "",
@@ -1126,6 +1195,8 @@ function ProfileTab({ userId, email, authFirstName }: { userId: string; email: s
             </button>
           )}
         </div>
+
+        <DeleteAccountBlock />
       </div>
     );
   }
