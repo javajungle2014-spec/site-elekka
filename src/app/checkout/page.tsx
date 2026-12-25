@@ -16,6 +16,9 @@ type Address = {
 };
 type Errors = Partial<Record<keyof Address, string>>;
 
+// Saisie gardée dans cet onglet pendant le passage chez Stripe, effacée après paiement
+const DRAFT_KEY = "checkout_draft";
+
 type PromoState = {
   code: string;
   status: "idle" | "loading" | "valid" | "invalid";
@@ -47,7 +50,7 @@ function Field({
 }
 
 export default function CheckoutPage() {
-  const { items, totalPrice } = useCart();
+  const { items, totalPrice, ready } = useCart();
   const router = useRouter();
   const [address, setAddress] = useState<Address>({
     firstName: "", lastName: "", email: "", phone: "",
@@ -69,8 +72,28 @@ export default function CheckoutPage() {
   const discountedTotal = Math.max(0, totalPrice - totalDiscount);
 
   useEffect(() => {
-    if (items.length === 0) router.replace("/boutique");
-  }, [items, router]);
+    if (ready && items.length === 0) router.replace("/boutique");
+  }, [ready, items, router]);
+
+  // Retour de Stripe sans payer : on retrouve l'adresse et le code promo saisis
+  useEffect(() => {
+    if (!ready || items.length === 0) return;
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as { address: Address; promoCode: string | null } | null;
+      if (!draft) return;
+      setAddress((prev) => ({ ...prev, ...draft.address }));
+      if (draft.promoCode) applyPromo(draft.promoCode);
+    } catch { /* brouillon illisible : formulaire vide */ }
+    // Une seule fois, dès que le panier est relu
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  // Bouton « précédent » : le navigateur peut rendre la page figée sur « Redirection… »
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setLoading(false); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   // Détecter code de parrainage
   useEffect(() => {
@@ -114,6 +137,8 @@ export default function CheckoutPage() {
       const user = data.user;
       if (!user) return;
       const profile = await fetchProfile(user.id);
+      // La saisie en cours passe avant l'adresse du profil
+      if (sessionStorage.getItem(DRAFT_KEY)) return;
       setAddress((prev) => ({
         ...prev,
         firstName: profile.firstName || user.user_metadata?.first_name || "",
@@ -150,14 +175,14 @@ export default function CheckoutPage() {
     return Object.keys(next).length === 0;
   }
 
-  async function applyPromo() {
-    if (!promo.code.trim()) return;
-    setPromo((p) => ({ ...p, status: "loading", error: "" }));
+  async function applyPromo(code: string) {
+    if (!code.trim()) return;
+    setPromo((p) => ({ ...p, code, status: "loading", error: "" }));
     try {
       const res = await fetch("/api/promo/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: promo.code, totalEUR: totalPrice, items }),
+        body: JSON.stringify({ code, totalEUR: totalPrice, items }),
       });
       const json = await res.json();
       if (json.valid) {
@@ -232,6 +257,9 @@ export default function CheckoutPage() {
         email: address.email,
         firstName: address.firstName,
         total: discountedTotal,
+      }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        address, promoCode: promo.status === "valid" ? promo.code : null,
       }));
       window.location.href = json.url;
     } catch (err) {
@@ -446,13 +474,13 @@ export default function CheckoutPage() {
                         type="text"
                         value={promo.code}
                         onChange={(e) => setPromo((p) => ({ ...p, code: e.target.value.toUpperCase(), status: "idle", error: "" }))}
-                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyPromo())}
+                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyPromo(promo.code))}
                         placeholder="Code promo"
                         className="flex-1 bg-transparent border-b border-line py-2 text-sm focus:outline-none focus:border-ink transition-colors placeholder:text-muted-soft"
                       />
                       <button
                         type="button"
-                        onClick={applyPromo}
+                        onClick={() => applyPromo(promo.code)}
                         disabled={promo.status === "loading" || !promo.code.trim()}
                         className="text-xs text-ink underline underline-offset-4 hover:text-muted transition-colors disabled:opacity-40"
                       >

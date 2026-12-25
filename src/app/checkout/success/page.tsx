@@ -19,6 +19,7 @@ export default function CheckoutSuccessPage() {
 
   useEffect(() => {
     clearCart();
+    sessionStorage.removeItem("checkout_draft");
     try {
       const raw = sessionStorage.getItem("order_confirmation");
       if (raw) {
@@ -28,7 +29,9 @@ export default function CheckoutSuccessPage() {
     } catch {
       // ignore parse errors
     }
-  }, [clearCart]);
+    // Une seule fois : clearCart change à chaque rendu, le suivre relancerait l'effet sans fin
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-5 py-16">

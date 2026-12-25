@@ -21,6 +21,8 @@ type CartCtx = {
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
+  /** false tant que le panier enregistré n'a pas été relu : un panier vide ne veut encore rien dire. */
+  ready: boolean;
   isOpen: boolean;
   open: () => void;
   close: () => void;
@@ -31,17 +33,19 @@ const CartContext = createContext<CartCtx | null>(null);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem("elekka_cart");
       if (stored) setItems(JSON.parse(stored));
     } catch {}
+    setReady(true);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("elekka_cart", JSON.stringify(items));
-  }, [items]);
+    if (ready) localStorage.setItem("elekka_cart", JSON.stringify(items));
+  }, [items, ready]);
 
   function addItem(newItem: Omit<CartItem, "quantity">) {
     setItems((prev) => {
@@ -84,7 +88,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const totalPrice = items.reduce((s, i) => s + i.priceEUR * i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, updateQty, clearCart, totalItems, totalPrice, isOpen, open: () => setIsOpen(true), close: () => setIsOpen(false) }}>
+    <CartContext.Provider value={{ items, addItem, removeItem, updateQty, clearCart, totalItems, totalPrice, ready, isOpen, open: () => setIsOpen(true), close: () => setIsOpen(false) }}>
       {children}
     </CartContext.Provider>
   );
