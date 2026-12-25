@@ -40,6 +40,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("account/delete:", message);
+    return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 });
   }
 }

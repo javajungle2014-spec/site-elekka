@@ -1,11 +1,16 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
+import { allowRequest, tooManyRequests } from "@/lib/rate-limit";
 import { escapeHtml } from "@/lib/prices";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  // 5 messages par heure et par visiteur : l'heure d'ouverture du formulaire peut être falsifiée
+  if (!(await allowRequest(req, "contact", 5, 3600))) {
+    return tooManyRequests("Vous avez envoyé plusieurs messages récemment. Merci de réessayer un peu plus tard ou de nous écrire directement.");
+  }
   const resend = new Resend(process.env.RESEND_API_KEY);
   const body = await req.json();
   const { firstName, lastName, email, phone, message, website, startedAt } = body;

@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("saved-bridles:", error.message); return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 }); }
   return NextResponse.json({ bridles: data ?? [] });
 }
 
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("saved-bridles:", error.message); return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 }); }
   return NextResponse.json({ id: data.id });
 }
 
@@ -61,6 +61,6 @@ export async function DELETE(req: NextRequest) {
     .eq("id", id)
     .eq("user_id", userId);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("saved-bridles:", error.message); return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }

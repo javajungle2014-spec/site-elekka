@@ -1,8 +1,10 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
-import { createOrderAndGetNumber, sendOrderEmails, incrementPromoUsage } from "@/lib/order-emails";
+import { createOrderAndGetNumber, sendOrderEmails, incrementPromoUsage, DuplicateOrderError } from "@/lib/order-emails";
 import type { OrderItem, OrderAddress } from "@/lib/order-emails";
+import { consumePromo, releasePromo } from "@/lib/checkout-pricing";
 import { alertAdmin } from "@/lib/alert";
+import { supabaseAdmin } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -22,16 +24,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Signature invalide" }, { status: 400 });
   }
 
-  if (event.type === "checkout.session.completed") {
+  // Paiement abandonné ou refusé : le code promo réservé redevient disponible
+  if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const promoRef = session.metadata?.promoRef;
+    if (promoRef) await releasePromo(promoRef, session.id);
+    return NextResponse.json({ received: true });
+  }
+
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object as Stripe.Checkout.Session;
 
+    // Commande créée seulement quand l'argent est réellement encaissé
+    // (un moyen de paiement différé arrive plus tard via async_payment_succeeded)
+    if (session.payment_status !== "paid") {
+      return NextResponse.json({ received: true });
+    }
+
     // Idempotence : ignorer si session déjà traitée
-    const { createClient } = await import("@supabase/supabase-js");
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+    const supabase = supabaseAdmin();
     const { data: existing } = await supabase.from("orders").select("id").eq("stripe_session_id", session.id).maybeSingle();
     if (existing) return NextResponse.json({ received: true });
 
-    const { userId, items: itemsJson, shippingAddress: addressJson, customerEmail, promoCode, referralCode } =
+    const { userId, items: itemsJson, shippingAddress: addressJson, customerEmail, promoCode, referralCode, promoRef } =
       session.metadata ?? {};
 
     let items: OrderItem[];
@@ -41,6 +56,7 @@ export async function POST(req: Request) {
       address = JSON.parse(addressJson ?? "{}") as OrderAddress;
     } catch {
       console.error("Webhook Stripe : métadonnées invalides", session.id);
+      await alertAdmin("Webhook Stripe — paiement reçu, données de commande illisibles", { session_id: session.id });
       return NextResponse.json({ received: true });
     }
 
@@ -66,6 +82,7 @@ export async function POST(req: Request) {
         stripeSessionId: session.id,
       });
     } catch (err) {
+      if (err instanceof DuplicateOrderError) return NextResponse.json({ received: true });
       const msg = err instanceof Error ? err.message : String(err);
       console.error("Webhook Stripe : createOrder failed", msg);
       await alertAdmin("Webhook Stripe — échec création commande", { session_id: session.id, email: address.email, montant: `${totalEUR} €`, erreur: msg });
@@ -73,7 +90,15 @@ export async function POST(req: Request) {
     }
 
     if (promoCode) {
-      try { await incrementPromoUsage(promoCode); } catch { /* non-bloquant */ }
+      try {
+        // Sessions ouvertes avant la réservation des codes : ancien décompte
+        const ok = promoRef ? await consumePromo(promoCode, promoRef) : await incrementPromoUsage(promoCode);
+        if (ok === false) {
+          await alertAdmin("Code promo — utilisé au-delà de sa limite", {
+            commande: orderNumber, code: promoCode, session_id: session.id,
+          });
+        }
+      } catch { /* non-bloquant */ }
     }
 
     if (address.email) {

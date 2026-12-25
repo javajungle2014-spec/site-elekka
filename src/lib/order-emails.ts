@@ -29,8 +29,11 @@ function supabaseAdmin() {
   );
 }
 
+/** La commande existe déjà pour ce paiement (webhook rejoué, double clic) : rien à refaire. */
+export class DuplicateOrderError extends Error {}
+
 export async function createOrderAndGetNumber({
-  userId, items, address, totalEUR, referralCode, stripeSessionId,
+  userId, items, address, totalEUR, referralCode, stripeSessionId, paypalOrderId,
 }: {
   userId: string | null;
   items: OrderItem[];
@@ -38,34 +41,49 @@ export async function createOrderAndGetNumber({
   totalEUR: number;
   referralCode?: string | null;
   stripeSessionId?: string | null;
+  paypalOrderId?: string | null;
 }): Promise<string> {
   const supabase = supabaseAdmin();
 
-  const { data } = await supabase
-    .from("orders")
-    .insert({
-      user_id: userId ?? null,
-      status: "en_preparation",
-      total_eur: totalEUR,
-      shipping_address: address,
-      referral_code: referralCode ?? null,
-      stripe_session_id: stripeSessionId ?? null,
-      items: items.map((i) => ({
-        slug: i.slug, name: i.name, colourLabel: i.colourLabel,
-        size: i.size, qty: i.quantity, priceEUR: i.priceEUR,
-      })),
-    })
-    .select("id")
-    .single();
+  const row: Record<string, unknown> = {
+    user_id: userId ?? null,
+    status: "en_preparation",
+    total_eur: totalEUR,
+    shipping_address: address,
+    referral_code: referralCode ?? null,
+    stripe_session_id: stripeSessionId ?? null,
+    items: items.map((i) => ({
+      slug: i.slug, name: i.name, colourLabel: i.colourLabel,
+      size: i.size, qty: i.quantity, priceEUR: i.priceEUR,
+    })),
+  };
+  if (paypalOrderId) row.paypal_order_id = paypalOrderId;
+
+  const { data, error } = await supabase.from("orders").insert(row).select("id").single();
+
+  if (error?.code === "23505") throw new DuplicateOrderError("Commande déjà enregistrée pour ce paiement");
 
   if (!data) {
-    await alertAdmin("Base de données — échec création commande", { userId: userId ?? "anonyme", montant: `${totalEUR} €`, stripe_session_id: stripeSessionId ?? "—" });
+    await alertAdmin("Base de données — échec création commande", {
+      userId: userId ?? "anonyme",
+      montant: `${totalEUR} €`,
+      stripe_session_id: stripeSessionId ?? "—",
+      paypal_order_id: paypalOrderId ?? "—",
+      erreur: error?.message ?? "inconnue",
+    });
     throw new Error("Impossible de créer la commande en base de données");
   }
 
-  const { count } = await supabase.from("orders").select("*", { count: "exact", head: true });
-  const seq = ((count ?? 1) + 11).toString().padStart(3, "0");
-  const orderNumber = `FACT-ELK-${seq}`;
+  // Numéro de commande (et de facture) tiré d'une séquence : jamais deux fois le même
+  let orderNumber: string;
+  const { data: seqNumber, error: seqError } = await supabase.rpc("next_order_number");
+  if (!seqError && typeof seqNumber === "string") {
+    orderNumber = seqNumber;
+  } else {
+    const { count } = await supabase.from("orders").select("*", { count: "exact", head: true });
+    orderNumber = `FACT-ELK-${((count ?? 1) + 11).toString().padStart(3, "0")}`;
+    await alertAdmin("Numéro de commande — séquence indisponible", { commande: orderNumber, erreur: seqError?.message ?? "—" });
+  }
   await supabase.from("orders").update({ order_number: orderNumber }).eq("id", data.id);
 
   // Récompenser le parrain si applicable
@@ -112,10 +130,11 @@ export async function createOrderAndGetNumber({
   return orderNumber;
 }
 
-export async function incrementPromoUsage(code: string) {
-  if (!code) return;
+export async function incrementPromoUsage(code: string): Promise<boolean> {
+  if (!code) return true;
   const supabase = supabaseAdmin();
-  await supabase.rpc("increment_promo_usage", { promo_code: code });
+  const { data } = await supabase.rpc("increment_promo_usage", { promo_code: code });
+  return data !== false;
 }
 
 export async function sendOrderEmails({

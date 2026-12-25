@@ -71,7 +71,14 @@ export async function GET(req: Request) {
     "Articles", "Total", "Statut", "Numéro de suivi", "Transporteur",
   ];
 
-  const csvCell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""').replace(/\n/g, " ").replace(/\r/g, "")}"`;
+  // Une valeur commençant par = + - @ serait exécutée comme formule par Excel :
+  // on la neutralise avec une apostrophe (sauf les nombres et téléphones, sans risque).
+  const neutralize = (t: string) =>
+    /^[=+\-@\t\r]/.test(t) && !/^[+\-]?[\d\s().,-]+$/.test(t) ? `'${t}` : t;
+  const csvCell = (v: unknown) => {
+    const t = neutralize(String(v ?? "").replace(/\n/g, " ").replace(/\r/g, ""));
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const csv = [headers, ...rows]
     .map((row) => row.map(csvCell).join(";"))
     .join("\n");

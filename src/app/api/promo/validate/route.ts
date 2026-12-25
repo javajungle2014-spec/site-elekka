@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allowRequest, tooManyRequests } from "@/lib/rate-limit";
 import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
@@ -12,6 +13,10 @@ function supabaseAdmin() {
 }
 
 export async function POST(req: Request) {
+  // Limite les essais de codes en série
+  if (!(await allowRequest(req, "promo-validate", 15, 600))) {
+    return NextResponse.json({ valid: false, error: "Trop de tentatives. Merci de réessayer dans quelques minutes." }, { status: 429 });
+  }
   try {
     const { code, totalEUR, items } = await req.json();
 
@@ -65,6 +70,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ valid: true, discountEUR, label, code: data.code });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
-    return NextResponse.json({ valid: false, error: message }, { status: 500 });
+    console.error("promo/validate:", message);
+    return NextResponse.json({ valid: false, error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 });
   }
 }

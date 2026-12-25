@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { priceCart } from "@/lib/checkout-pricing";
+import { priceCart, publicMessage, errorStatus, reservePromo, releasePromo, attachPromoSession, promoHoldRef } from "@/lib/checkout-pricing";
+import { checkCartStock } from "@/lib/stock";
+import { allowRequest, tooManyRequests } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { userFromRequest } from "@/lib/server-auth";
 
@@ -7,6 +9,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (!(await allowRequest(req, "checkout", 20, 600))) return tooManyRequests();
+  let promoRef: string | null = null;
+  let previousSession: string | null = null;
   try {
     const { items, address, promoCode, referralCode } = await req.json();
     // Le compte client vient de la session (jeton envoyé par le navigateur), jamais d'un identifiant libre
@@ -25,14 +30,15 @@ export async function POST(req: Request) {
     const validatedItems = cart.items;
     const discountEUR = cart.discountEUR;
 
-    // Vérification stock avant création session
+    // Vérification du stock (quantité demandée comprise) avant création de la session
     const siteUrl = SITE_URL;
-    for (const item of validatedItems) {
-      const res = await fetch(`${siteUrl}/api/stock/check?slug=${item.slug}&colour=${encodeURIComponent(item.colourLabel)}&size=${encodeURIComponent(item.size)}`);
-      const stock = await res.json();
-      if (stock.quantity === 0) {
-        return NextResponse.json({ error: `${item.name} est en rupture de stock` }, { status: 400 });
-      }
+    const stockError = await checkCartStock(validatedItems);
+    if (stockError) return NextResponse.json({ error: stockError }, { status: 400 });
+
+    // Code promo réservé pendant le paiement (libéré automatiquement s'il n'aboutit pas)
+    if (cart.promoCode) {
+      promoRef = promoHoldRef(cart.promoCode, userId, address.email);
+      previousSession = await reservePromo(cart.promoCode, promoRef);
     }
 
     const secretKey = process.env.STRIPE_SECRET_KEY!;
@@ -41,6 +47,9 @@ export async function POST(req: Request) {
 
     const parts: string[] = [
       "mode=payment",
+      // La session expire avant la réservation du code promo (35 min).
+      // 32 min et non 30 : Stripe refuse toute durée inférieure à 30 min à la réception.
+      `expires_at=${Math.floor(Date.now() / 1000) + 32 * 60}`,
       `customer_email=${encodeURIComponent(address.email)}`,
       `success_url=${encodeURIComponent(`${siteUrl}/checkout/success`)}`,
       `cancel_url=${encodeURIComponent(`${siteUrl}/checkout`)}`,
@@ -51,6 +60,7 @@ export async function POST(req: Request) {
       `metadata[promoCode]=${encodeURIComponent(cart.promoCode ?? "")}`,
       `metadata[discountEUR]=${discountEUR}`,
       `metadata[referralCode]=${encodeURIComponent(cart.referralCode ?? "")}`,
+      `metadata[promoRef]=${encodeURIComponent(promoRef ?? "")}`,
     ];
 
     if (discountEUR > 0) {
@@ -85,13 +95,28 @@ export async function POST(req: Request) {
     if (!res.ok) console.error("Stripe error:", res.status, data.error?.code);
 
     if (!res.ok || !data.url) {
-      return NextResponse.json({ error: data.error?.message ?? "Erreur Stripe" }, { status: 500 });
+      if (promoRef && !previousSession) await releasePromo(promoRef);
+      return NextResponse.json({ error: "Le paiement n'a pas pu être ouvert. Merci de réessayer." }, { status: 500 });
+    }
+
+    if (promoRef) {
+      await attachPromoSession(promoRef, data.id);
+      // Un seul paiement ouvert par client avec ce code : l'ancien est annulé chez Stripe
+      if (previousSession && previousSession !== data.id && previousSession.startsWith("cs_")) {
+        try {
+          await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(previousSession)}/expire`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${secretKey}` },
+          });
+        } catch { /* déjà payée ou expirée */ }
+      }
     }
 
     return NextResponse.json({ url: data.url });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
     console.error("Checkout error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (promoRef && !previousSession) await releasePromo(promoRef);
+    return NextResponse.json({ error: publicMessage(err) }, { status: errorStatus(err) });
   }
 }

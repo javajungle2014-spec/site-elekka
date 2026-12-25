@@ -111,7 +111,8 @@ export async function POST(req: Request) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
     console.error("Welcome route:", message);
     await alertAdmin("Création de compte — erreur bienvenue", { erreur: message });
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("welcome:", message);
+    return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 });
   }
 }
 

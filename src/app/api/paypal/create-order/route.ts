@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { priceCart } from "@/lib/checkout-pricing";
-import { SITE_URL } from "@/lib/site";
+import { priceCart, reservePromo, attachPromoSession, promoHoldRef, publicMessage, errorStatus } from "@/lib/checkout-pricing";
+import { checkCartStock } from "@/lib/stock";
+import { allowRequest, tooManyRequests } from "@/lib/rate-limit";
 import { userFromRequest } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
@@ -29,6 +30,7 @@ async function getAccessToken(): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  if (!(await allowRequest(req, "paypal-create", 20, 600))) return tooManyRequests();
   try {
     const { items, address, promoCode, referralCode } = await req.json();
     // Le compte client vient de la session (jeton envoyé par le navigateur), jamais d'un identifiant libre
@@ -46,15 +48,9 @@ export async function POST(req: Request) {
     const cart = await priceCart({ items, promoCode, referralCode, userId, shipping: address });
     const validatedItems = cart.items;
 
-    // Vérification stock avant création order PayPal
-    const siteUrl = SITE_URL;
-    for (const item of validatedItems) {
-      const res = await fetch(`${siteUrl}/api/stock/check?slug=${item.slug}&colour=${encodeURIComponent(item.colourLabel)}&size=${encodeURIComponent(item.size)}`);
-      const stock = await res.json();
-      if (stock.quantity === 0) {
-        return NextResponse.json({ error: `${item.name} est en rupture de stock` }, { status: 400 });
-      }
-    }
+    // Vérification du stock (quantité demandée comprise) avant création de la commande PayPal
+    const stockError = await checkCartStock(validatedItems);
+    if (stockError) return NextResponse.json({ error: stockError }, { status: 400 });
 
     const accessToken = await getAccessToken();
 
@@ -131,15 +127,22 @@ export async function POST(req: Request) {
     if (!res.ok || !data.id) {
       console.error("PayPal create-order error:", data?.name, data?.message);
       return NextResponse.json(
-        { error: data.message ?? "Erreur PayPal" },
+        { error: "Le paiement PayPal n'a pas pu être ouvert. Merci de réessayer." },
         { status: 500 }
       );
+    }
+
+    // Code promo réservé pendant le paiement (35 min), décompté à la capture
+    if (cart.promoCode) {
+      const ref = promoHoldRef(cart.promoCode, userId, address.email);
+      await reservePromo(cart.promoCode, ref);
+      await attachPromoSession(ref, `paypal-${data.id}`);
     }
 
     return NextResponse.json({ id: data.id });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
     console.error("PayPal create-order:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: publicMessage(err) }, { status: errorStatus(err) });
   }
 }

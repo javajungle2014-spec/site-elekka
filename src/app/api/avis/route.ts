@@ -60,13 +60,14 @@ export async function POST(req: Request) {
 
     const supabase = supabaseAdmin();
 
-    // Vérifier le token
-    const { data: tokenData } = await supabase
+    // Consommer le lien d'un seul coup : deux envois simultanés ne peuvent pas donner deux bons
+    const { data: consumed } = await supabase
       .from("review_tokens")
-      .select("*")
+      .update({ used: true })
       .eq("token", token)
       .eq("used", false)
-      .single();
+      .select("*");
+    const tokenData = consumed?.[0];
 
     if (!tokenData) {
       return NextResponse.json({ error: "Lien invalide ou déjà utilisé" }, { status: 400 });
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
 
     // Enregistrer l'avis (en attente de modération)
     await supabase.from("reviews").insert({
-      name: name || tokenData.first_name,
+      name: String(name || tokenData.first_name || "").slice(0, 80),
       rating,
       text: text.trim(),
       active: false,
@@ -93,9 +94,6 @@ export async function POST(req: Request) {
       order_date: orderDate,
       created_at: new Date().toISOString(),
     });
-
-    // Marquer le token comme utilisé
-    await supabase.from("review_tokens").update({ used: true }).eq("token", token);
 
     // Envoyer le code de remerciement -25€
     try {
@@ -109,6 +107,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("avis:", message);
+    return NextResponse.json({ error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 });
   }
 }

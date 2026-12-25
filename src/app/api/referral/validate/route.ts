@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allowRequest, tooManyRequests } from "@/lib/rate-limit";
 import { createClient } from "@supabase/supabase-js";
 import { userFromRequest } from "@/lib/server-auth";
 
@@ -13,6 +14,9 @@ function supabaseAdmin() {
 }
 
 export async function POST(req: Request) {
+  if (!(await allowRequest(req, "referral-validate", 15, 600))) {
+    return NextResponse.json({ valid: false, error: "Trop de tentatives. Merci de réessayer dans quelques minutes." }, { status: 429 });
+  }
   try {
     const { referralCode } = await req.json();
     const user = await userFromRequest(req);
@@ -56,6 +60,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur inconnue";
-    return NextResponse.json({ valid: false, error: message }, { status: 500 });
+    console.error("referral/validate:", message);
+    return NextResponse.json({ valid: false, error: "Une erreur est survenue. Merci de réessayer ou de nous contacter." }, { status: 500 });
   }
 }
